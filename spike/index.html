@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>CORS-Spike Apps Script</title>
+<body style="font:16px system-ui;padding:24px;max-width:640px">
+<h1>CORS-Spike</h1>
+<p>Exec-URL der Web-App einfügen. Muss von einer <b>echten Origin</b> geöffnet werden (nicht file://), z. B. <code>npx vite --open /spike/</code> oder GitHub Pages.</p>
+<input id="u" style="width:100%;padding:8px" placeholder="https://script.google.com/macros/s/…/exec">
+<p><button id="go">Test starten</button></p>
+<pre id="out">noch nicht gelaufen</pre>
+<script type="module">
+const out = document.getElementById('out');
+document.getElementById('go').onclick = async () => {
+  const url = document.getElementById('u').value.trim(); const log = [];
+  for (let i = 0; i < 5; i++) {
+    const t0 = performance.now();
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'spike', i }), redirect: 'follow', credentials: 'omit' });
+      const j = await r.json();
+      log.push(`#${i} OK ${Math.round(performance.now() - t0)} ms ${JSON.stringify(j)}`);
+    } catch (e) { log.push(`#${i} FEHLER ${e.name}: ${e.message}`); }
+    out.textContent = log.join('\n');
+  }
+  log.push(log.every((l) => l.includes(' OK ')) ? '→ POST text/plain mit lesbarer JSON-Antwort funktioniert.' : '→ NICHT zuverlässig: Alternative (Cloudflare Worker) prüfen.');
+  out.textContent = log.join('\n');
+};
+</script>

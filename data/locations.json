@@ -1,0 +1,157 @@
+{
+  "_note": "Namen, Slugs und Städte: Anhang B (Review-Funnel, Stand 09.12.2026). Adressen: https://vicafe.ch/pages/espresso-bars (abgerufen 17.12.2026). maps_url ist leer: der Link wird aus der Adresse erzeugt (Google-Maps-Suche). Für exakte Place-Links maps_url pro Standort eintragen. verified=true heisst: Adresse stimmt mit vicafe.ch überein.",
+  "locations": [
+    {
+      "slug": "roesterei",
+      "name": "ViCAFE Rösterei",
+      "city": "Zürich",
+      "address": "Hohlstrasse 418, 8048 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "beethoven",
+      "name": "ViCAFE Beethoven",
+      "city": "Zürich",
+      "address": "Beethovenstrasse 35, 8002 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "roeschibach",
+      "name": "ViCAFE Röschibach",
+      "city": "Zürich",
+      "address": "Röschibachstrasse 79, 8037 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "campus-rondell",
+      "name": "ViCAFE Campus Rondell",
+      "city": "Zürich",
+      "address": "Rämistrasse 71, 8006 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "campus-irchel",
+      "name": "ViCAFE Campus Irchel",
+      "city": "Zürich",
+      "address": "Winterthurerstrasse 190, 8057 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "kweer",
+      "name": "ViCAFE Kweer",
+      "city": "Zürich",
+      "address": "Spitalgasse 14, 8001 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "bahnhofstrasse",
+      "name": "ViCAFE Bahnhofstrasse",
+      "city": "Zürich",
+      "address": "Bahnhofstrasse 93, 8001 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "bellevue",
+      "name": "ViCAFE Bellevue",
+      "city": "Zürich",
+      "address": "Theaterstrasse 14, 8001 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "muensterhof",
+      "name": "ViCAFE Münsterhof",
+      "city": "Zürich",
+      "address": "Münsterhof 20, 8001 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "campus-zhdk",
+      "name": "ViCAFE Campus ZHdK",
+      "city": "Zürich",
+      "address": "Pfingstweidstrasse 96, 8005 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "europaallee",
+      "name": "ViCAFE Europaallee",
+      "city": "Zürich",
+      "address": "Eisgasse 20, 8004 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "zollhaus",
+      "name": "ViCAFE Zollhaus",
+      "city": "Zürich",
+      "address": "Zollstrasse 121, 8005 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "goldbrunnen",
+      "name": "ViCAFE Goldbrunnen",
+      "city": "Zürich",
+      "address": "Birmensdorferstrasse 240, 8003 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "gerold",
+      "name": "ViCAFE Gerold",
+      "city": "Zürich",
+      "address": "Geroldstrasse 17, 8005 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "oerlikon",
+      "name": "ViCAFE Oerlikon",
+      "city": "Zürich",
+      "address": "Schulstrasse 44, 8050 Zürich",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "eglisau",
+      "name": "ViCAFE Eglisau",
+      "city": "Eglisau",
+      "address": "Untergass 13, 8193 Eglisau",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "marktplatz-basel",
+      "name": "ViCAFE Marktplatz Basel",
+      "city": "Basel",
+      "address": "Marktplatz 11, 4001 Basel",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "centralbahnplatz",
+      "name": "ViCAFE Centralbahnplatz",
+      "city": "Basel",
+      "address": "Centralbahnplatz 9, 4051 Basel",
+      "maps_url": null,
+      "verified": true
+    },
+    {
+      "slug": "st-francois",
+      "name": "ViCAFE St. François",
+      "city": "Lausanne",
+      "address": "Pl. Saint-François 1, 1003 Lausanne",
+      "maps_url": null,
+      "verified": true
+    }
+  ]
+}

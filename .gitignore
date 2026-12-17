@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+*.log
+.DS_Store
+# Apps Script / clasp: nie Zugangsdaten oder Projekt-IDs mit Secrets einchecken
+.clasprc.json
+apps-script/.clasp.json
+apps-script/config.json
+config.json
+playwright-report/
+test-results/
+.lighthouseci/
+# Screenshots mit Testdaten werden bewusst unter docs/screenshots abgelegt

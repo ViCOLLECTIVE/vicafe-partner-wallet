@@ -1,0 +1,68 @@
+/*
+ * ViCAFE Design-Tokens, abgeleitet von https://vicafe.ch (abgerufen 17.12.2026):
+ *  - Hintergrund rgb(247 244 243), Text rgb(38 38 38), Akzent Amber rgb(230 185 125), Gold rgb(191 166 101)
+ *  - Schrift Instrument Sans (OFL, selbst gehostet), Überschriften Gewicht 500
+ *  - Primärbutton: dunkel (#262626) mit weisser Schrift, Karten: Amber mit dunkler Schrift
+ * Nur diese Datei anpassen, alle Komponenten lesen daraus.
+ */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url('/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2-variations');
+  src: url('/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2') tech(variations);
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url('/fonts/instrument-sans-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Farben */
+  --c-bg: #f7f4f3;
+  --c-surface: #ffffff;
+  --c-sunken: #ece7e4;
+  --c-ink: #262626;
+  --c-ink-2: #5a5655;
+  --c-line: #e2dcd8;
+  --c-line-strong: #86807d;
+  --c-amber: #e6b97d;
+  --c-gold: #bfa665;
+  --c-accent: #262626;
+  --c-accent-soft: #f0dcc8;
+  --c-on-ink: #ffffff;
+  --c-error: #b3261e;
+  --c-error-soft: #fbeceb;
+  --c-ok: #44714b;
+  --c-focus: #262626;
+
+  /* Karte (Amber, dunkle Schrift: das Logo bleibt unverändert) */
+  --pass-bg: #e6b97d;
+  --pass-bg-2: #f0cf9f;
+  --pass-ink: #262626;
+  --pass-muted: #55411f;
+  --pass-tag-bg: #262626;
+  --pass-tag: #e6b97d;
+
+  /* Schrift */
+  --f-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --f-display: var(--f-sans);
+  --fs-h1: clamp(1.75rem, 1.2rem + 2.4vw, 2.875rem);
+  --fs-lead: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-tiny: 0.8125rem;
+  --fw-display: 500;
+  --ls-display: -0.025em;
+
+  /* Raum, Form, Bewegung */
+  --tap: 48px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --shadow-card: 0 1px 2px rgb(38 38 38 / 0.06), 0 14px 34px -14px rgb(38 38 38 / 0.32);
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
