@@ -71,13 +71,13 @@ function deleteMember(email) {
     if (!hit) return 'Keine Zeile gefunden.';
     var note = 'deleted on request ' + isoZurich(new Date()).slice(0, 10);
     if (hit.pass_id) {
-      try { var prov = getProvider(cfg); prov.expirePass(hit.pass_id); if (prov.erasePass) prov.erasePass(hit.pass_id); } catch (e) { note += '; provider expire failed, bitte manuell prüfen'; store.log('error', hit.member_id, 'expire_failed'); }
+      try { var prov = getProvider(cfg); prov.expirePass(hit.pass_id); if (prov.erasePass) prov.erasePass(hit.pass_id); if (prov.manualDelete) note += '; Karte bei PassEntry von Hand löschen (Name oder Nummer ' + hit.member_id + ')'; } catch (e) { note += '; provider expire failed, bitte manuell prüfen'; store.log('error', hit.member_id, 'expire_failed'); }
     }
     var anon = anonymizeMember(hit, new Date(), note);
     store.updateMember(hit.member_id, anon);
     store.pruneTokens(function (t) { return t.member_id !== hit.member_id; });
     store.log('deleted', hit.member_id, '');
-    return 'Gelöscht (anonymisiert): ' + hit.member_id;
+    return 'Gelöscht (anonymisiert): ' + hit.member_id + (getProvider(cfg).manualDelete ? '. WICHTIG: Karte im PassEntry-Dashboard von Hand löschen.' : '');
   });
 }
 

@@ -73,7 +73,7 @@ function buildService_() {
     store: new SheetStore(getSpreadsheet_()),
     sendMail: function (msg, to) { sendMailReal(msg, to, cfg); },
     provider: getProvider(cfg),
-    providerName: cfg.mockProvider ? 'mock' : 'passentry',
+    providerName: providerKind_(cfg),
     now: function () { return new Date(); },
     lock: withScriptLock_,
     cache: { incr: cacheIncr_ },

@@ -24,6 +24,7 @@ var CONFIG_DEFAULTS = {
   MOCK_PROVIDER: 'true',
   PASSENTRY_BASE_URL: 'https://api.passentry.com', PASSENTRY_TEMPLATE_ID: '',
   PASSENTRY_FIELD_MAP: '{"first_name":"first_name","last_name":"last_name"}', PASSENTRY_BARCODE: 'false',
+  PASS_PROVIDER: '', PASSENTRY_FORM_URL: '', PASSENTRY_FORM_PARAMS: '{"first_name":"first_name","last_name":"last_name","member_id":"member_id"}', PASSENTRY_GROUP_TAG: 'pilot-2027',
   SENDER_NAME: 'ViCAFE Wallet', CONTACT_EMAIL: 'info@vicollective.ch',
   MAIL_PER_ADDRESS_PER_DAY: '3', MAIL_GLOBAL_PER_DAY: '1000', MAIL_QUOTA_RESERVE: '100',
   BURST_PER_MINUTE: '40', MIN_FILL_MS: '2000',
@@ -336,9 +337,9 @@ PassEntryProvider.prototype.findPass_ = function (idOrExtId) {
 };
 
 /** Werte für das Template, nur die in PASSENTRY_FIELD_MAP zugeordneten Felder. */
-PassEntryProvider.prototype.fieldValues_ = function (member) {
-  var cfg = this.cfg;
-  var src = {
+/** Werte, die auf die Karte können. Gemeinsam für API- und Formular-Variante. */
+function memberSources_(member, cfg) {
+  return {
     first_name: member.first_name, last_name: member.last_name,
     full_name: (member.first_name + ' ' + member.last_name).trim(),
     member_id: member.member_id,
@@ -346,6 +347,11 @@ PassEntryProvider.prototype.fieldValues_ = function (member) {
     discount: cfg.partner + ' ' + cfg.discountPct + ' %',
     partner: cfg.partner
   };
+}
+
+/** Werte für das Template, nur die in PASSENTRY_FIELD_MAP zugeordneten Felder. */
+PassEntryProvider.prototype.fieldValues_ = function (member) {
+  var src = memberSources_(member, this.cfg);
   var out = {};
   for (var k in this.fieldMap) if (src[k]) out[this.fieldMap[k]] = { value: String(src[k]) };
   return out;
@@ -394,7 +400,46 @@ PassEntryProvider.prototype.erasePass = function (passId) {
 
 MockProvider.prototype.erasePass = function () { /* nichts zu tun */ };
 
-function getProvider(cfg) { return cfg.mockProvider ? new MockProvider(cfg) : new PassEntryProvider(cfg); }
+/**
+ * PassEntry-Formular («Pass forms», form.passentry.com): Karte entsteht, wenn die Person die Formular-Adresse öffnet.
+ * Name und Nummer reisen als Adress-Parameter mit (Template: «Custom query parameters», Formular ohne eigene Felder).
+ * Kein API-Zugriff nötig. Grenzen: keine Zuordnung Karte ↔ Person (pass_id ist nur «form:<Nummer>»), kein Ablaufdatum pro Karte,
+ * Löschen und Deaktivieren per Gruppen-Tag von Hand im PassEntry-Dashboard.
+ */
+function PassEntryFormProvider(cfg) {
+  this.cfg = cfg;
+  this.base = String(cfg.raw.PASSENTRY_FORM_URL || '');
+  this.params = parseFieldMap_(cfg.raw.PASSENTRY_FORM_PARAMS);
+  this.groupTag = String(cfg.raw.PASSENTRY_GROUP_TAG || '');
+  this.manualDelete = true;
+}
+PassEntryFormProvider.prototype.createPass = function (member) {
+  if (!/^https:\/\/form\.passentry\.com\/[A-Za-z0-9._~\-\/]+$/.test(this.base)) throw new ProviderError('PASSENTRY_FORM_URL fehlt oder ist ungültig', 'provider');
+  return { pass_id: 'form:' + member.member_id };
+};
+PassEntryFormProvider.prototype.getInstallLinks = function (passId, member) {
+  if (!member) throw new ProviderError('Mitglied fehlt für den Formular-Link', 'provider');
+  var src = memberSources_(member, this.cfg), q = [];
+  for (var k in this.params) if (src[k]) q.push(encodeURIComponent(this.params[k]) + '=' + encodeURIComponent(String(src[k])));
+  if (this.groupTag && /^[a-z0-9-]{1,64}$/.test(this.groupTag)) q.push('groupTag=' + this.groupTag);
+  var url = this.base + (q.length ? '?' + q.join('&') : '');
+  return { apple: url, google: url };
+};
+PassEntryFormProvider.prototype.expirePass = function () { /* von Hand im Dashboard (Gruppen-Tag) */ };
+PassEntryFormProvider.prototype.erasePass = function () { /* von Hand im Dashboard */ };
+
+/** PASS_PROVIDER: mock | passentry | passentry_form. Ohne Angabe gilt MOCK_PROVIDER (true = mock, sonst passentry). */
+function providerKind_(cfg) {
+  var k = String(cfg.raw.PASS_PROVIDER || '').toLowerCase();
+  if (k === 'mock' || k === 'passentry' || k === 'passentry_form') return k;
+  return cfg.mockProvider ? 'mock' : 'passentry';
+}
+function getProvider(cfg) {
+  var k = providerKind_(cfg);
+  if (k === 'mock') return new MockProvider(cfg);
+  if (k === 'passentry_form') return new PassEntryFormProvider(cfg);
+  return new PassEntryProvider(cfg);
+}
 
 // ===== Retention.js =====
 /** Aufbewahrung: Karten nach PASS_EXPIRES_AT auf «expired», Zeilen 12 Monate danach anonymisieren (ausser migrated_at gesetzt). */
@@ -547,7 +592,7 @@ function createService(d) {
   }
 
   function passInfo(member, handoff) {
-    var links = d.provider.getInstallLinks(member.pass_id);
+    var links = d.provider.getInstallLinks(member.pass_id, member);
     return ok({
       status: member.status === STATUS.INSTALLED ? 'installed' : 'pass_created', handoff: handoff,
       expires_at: member.pass_expires_at || cfg.passExpiresAt,
@@ -822,13 +867,13 @@ function deleteMember(email) {
     if (!hit) return 'Keine Zeile gefunden.';
     var note = 'deleted on request ' + isoZurich(new Date()).slice(0, 10);
     if (hit.pass_id) {
-      try { var prov = getProvider(cfg); prov.expirePass(hit.pass_id); if (prov.erasePass) prov.erasePass(hit.pass_id); } catch (e) { note += '; provider expire failed, bitte manuell prüfen'; store.log('error', hit.member_id, 'expire_failed'); }
+      try { var prov = getProvider(cfg); prov.expirePass(hit.pass_id); if (prov.erasePass) prov.erasePass(hit.pass_id); if (prov.manualDelete) note += '; Karte bei PassEntry von Hand löschen (Name oder Nummer ' + hit.member_id + ')'; } catch (e) { note += '; provider expire failed, bitte manuell prüfen'; store.log('error', hit.member_id, 'expire_failed'); }
     }
     var anon = anonymizeMember(hit, new Date(), note);
     store.updateMember(hit.member_id, anon);
     store.pruneTokens(function (t) { return t.member_id !== hit.member_id; });
     store.log('deleted', hit.member_id, '');
-    return 'Gelöscht (anonymisiert): ' + hit.member_id;
+    return 'Gelöscht (anonymisiert): ' + hit.member_id + (getProvider(cfg).manualDelete ? '. WICHTIG: Karte im PassEntry-Dashboard von Hand löschen.' : '');
   });
 }
 
@@ -1043,7 +1088,7 @@ function buildService_() {
     store: new SheetStore(getSpreadsheet_()),
     sendMail: function (msg, to) { sendMailReal(msg, to, cfg); },
     provider: getProvider(cfg),
-    providerName: cfg.mockProvider ? 'mock' : 'passentry',
+    providerName: providerKind_(cfg),
     now: function () { return new Date(); },
     lock: withScriptLock_,
     cache: { incr: cacheIncr_ },

@@ -98,3 +98,43 @@ describe('PassEntryProvider', () => {
     expect(g.getProvider(g.parseConfig({ MOCK_PROVIDER: 'false' })).constructor.name).toBe('PassEntryProvider');
   });
 });
+
+describe('PassEntryFormProvider (Pass forms)', () => {
+  const mk = (props: Record<string, string> = {}) => {
+    const g = loadGas();
+    const cfg = g.parseConfig({ PASS_PROVIDER: 'passentry_form', PASSENTRY_FORM_URL: 'https://form.passentry.com/partner-pilot', ...props });
+    return { g, cfg, p: g.getProvider(cfg) };
+  };
+  const m = { member_id: 'PTN-000007', first_name: 'Zoë', last_name: "O'Brien & Sohn", email_work: 'x@partner.example' };
+
+  it('PASS_PROVIDER wählt die Betriebsart, MOCK_PROVIDER gilt als Rückfall', () => {
+    const g = loadGas();
+    expect(g.getProvider(g.parseConfig({ PASS_PROVIDER: 'passentry_form' })).constructor.name).toBe('PassEntryFormProvider');
+    expect(g.getProvider(g.parseConfig({ PASS_PROVIDER: 'mock', MOCK_PROVIDER: 'false' })).constructor.name).toBe('MockProvider');
+    expect(g.getProvider(g.parseConfig({ MOCK_PROVIDER: 'true' })).constructor.name).toBe('MockProvider');
+    expect(g.getProvider(g.parseConfig({ MOCK_PROVIDER: 'false' })).constructor.name).toBe('PassEntryProvider');
+  });
+
+  it('baut die Formular-Adresse mit URL-kodierten Werten und Gruppen-Tag, ohne E-Mail', () => {
+    const { p } = mk();
+    expect(p.createPass(m)).toEqual({ pass_id: 'form:PTN-000007' });
+    const url = new URL(p.getInstallLinks('form:PTN-000007', m).apple);
+    expect(url.origin + url.pathname).toBe('https://form.passentry.com/partner-pilot');
+    expect(url.searchParams.get('first_name')).toBe('Zoë');
+    expect(url.searchParams.get('last_name')).toBe("O'Brien & Sohn");
+    expect(url.searchParams.get('member_id')).toBe('PTN-000007');
+    expect(url.searchParams.get('groupTag')).toBe('pilot-2027');
+    expect(url.toString()).not.toContain('partner.example');
+    expect(p.getInstallLinks('x', m).google).toBe(p.getInstallLinks('x', m).apple);
+  });
+
+  it('Parameternamen konfigurierbar, ungültige Adresse oder Tags werden abgewiesen', () => {
+    const { p } = mk({ PASSENTRY_FORM_PARAMS: '{"first_name":"vorname","last_name":"nachname","member_id":"nr"}', PASSENTRY_GROUP_TAG: 'Bad Tag!' });
+    const url = new URL(p.getInstallLinks('x', m).apple);
+    expect(url.searchParams.get('vorname')).toBe('Zoë');
+    expect(url.searchParams.get('nr')).toBe('PTN-000007');
+    expect(url.searchParams.get('groupTag')).toBeNull();
+    expect(() => mk({ PASSENTRY_FORM_URL: 'http://evil.example/x' }).p.createPass(m)).toThrow(/PASSENTRY_FORM_URL/);
+    expect(() => mk({ PASSENTRY_FORM_URL: '' }).p.createPass(m)).toThrow();
+  });
+});

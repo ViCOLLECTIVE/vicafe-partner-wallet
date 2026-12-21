@@ -117,7 +117,7 @@ function createService(d) {
   }
 
   function passInfo(member, handoff) {
-    var links = d.provider.getInstallLinks(member.pass_id);
+    var links = d.provider.getInstallLinks(member.pass_id, member);
     return ok({
       status: member.status === STATUS.INSTALLED ? 'installed' : 'pass_created', handoff: handoff,
       expires_at: member.pass_expires_at || cfg.passExpiresAt,

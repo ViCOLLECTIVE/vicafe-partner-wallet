@@ -19,6 +19,23 @@ Stand: 17.12.2026. Gelesen in der PassEntry-Doku (docs.passentry.com), Key nur l
   - Felder, die pro Karte gefüllt werden, müssen im Template überschreibbar sein (`overrideFieldValue`).
 - Barcode: PassEntry verlangt keinen. Standard ist **aus**. Falls PassEntry oder Google Wallet trotzdem einen verlangt, `PASSENTRY_BARCODE=true` setzen: QR mit der Mitgliedsnummer. **Er wird an der Kasse nicht gescannt.**
 
+## Betriebsart «Formular» (`PASS_PROVIDER=passentry_form`), Pilot-Variante ohne API
+Kein API-Key nötig, keine Freischaltung von Per-Karte-Werten. Nach der Bestätigung bekommt die Person einen Link auf das PassEntry-Ausstellungsformular. Name und Mitgliedsnummer hängen als URL-Parameter dran, PassEntry stellt die Karte beim Öffnen aus.
+
+**In PassEntry (Template → «Enable pass issuance form»):**
+1. Formular aktivieren, Formularname festlegen. Adresse: `https://form.passentry.com/<formularname>`.
+2. Keine Formularfelder anlegen. Dann erzeugt PassEntry die Karte direkt beim Aufruf.
+3. «Custom query parameters»: Parameter den Template-Feldern zuordnen (z. B. `first_name`, `last_name`, `member_id`). Namen müssen mit `PASSENTRY_FORM_PARAMS` übereinstimmen.
+4. Template wie oben anpassen (Amber, Name gross, «Gültig bis 30.06.2027» als fester Text, keine E-Mail auf der Karte).
+
+**Script Properties:** `PASS_PROVIDER=passentry_form`, `PASSENTRY_FORM_URL=https://form.passentry.com/<formularname>`, `PASSENTRY_FORM_PARAMS` (JSON Quelle → Parametername, Standard `{"first_name":"first_name","last_name":"last_name","member_id":"member_id"}`), `PASSENTRY_GROUP_TAG` (Standard `pilot-2027`, nur a-z, 0-9, `-`, `_`).
+
+**Grenzen dieser Variante:**
+- Die Adresse ist fälschbar, Mehrfachkarten sind möglich. Am Tresen zählt der Ausweis plus Karte.
+- Keine automatische Zuordnung Karte ↔ Mitgliedsnummer (`pass_id` ist `form:<Nr>`).
+- Kein Ablaufdatum pro Karte: am 30.06.2027 im Dashboard alle Karten mit dem Gruppen-Tag `pilot-2027` gesammelt deaktivieren.
+- Löschen auf Wunsch (`deleteMember`) anonymisiert nur die Zeile. Die Karte muss im Dashboard von Hand gelöscht werden (nach Vor- und Nachname suchen). Die Funktion meldet das.
+
 ## Script Properties (Apps Script)
 | Name | Wert |
 |---|---|

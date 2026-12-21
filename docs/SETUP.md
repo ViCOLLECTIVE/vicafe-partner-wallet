@@ -60,6 +60,7 @@ Annahme, die ich nicht live prüfen konnte: Der Browser darf die Antwort der App
 ## 8. Echte Karten (PassEntry)
 1. Vorlage fertig einrichten und Freischaltung der Per-Karte-Werte abwarten, siehe `docs/PASSENTRY.md`.
 2. Script Properties: `PASSENTRY_API_KEY`, `PASSENTRY_TEMPLATE_ID`, `PASSENTRY_FIELD_MAP`, `MOCK_PROVIDER=false`.
+   Alternative ohne API: `PASS_PROVIDER=passentry_form`, `PASSENTRY_FORM_URL`, `PASSENTRY_FORM_PARAMS` (siehe docs/PASSENTRY.md, Betriebsart «Formular»).
 3. Mit einer eigenen Adresse anmelden, Karte aufs iPhone und auf ein Android-Handy laden. Name und «Gültig bis 30.06.2027» prüfen.
 4. In PassEntry unter «Passes» die Karte ansehen, Testkarten danach über Menü «Löschbegehren bearbeiten …» entfernen.
 

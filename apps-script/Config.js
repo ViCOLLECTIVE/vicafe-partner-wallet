@@ -21,6 +21,7 @@ var CONFIG_DEFAULTS = {
   MOCK_PROVIDER: 'true',
   PASSENTRY_BASE_URL: 'https://api.passentry.com', PASSENTRY_TEMPLATE_ID: '',
   PASSENTRY_FIELD_MAP: '{"first_name":"first_name","last_name":"last_name"}', PASSENTRY_BARCODE: 'false',
+  PASS_PROVIDER: '', PASSENTRY_FORM_URL: '', PASSENTRY_FORM_PARAMS: '{"first_name":"first_name","last_name":"last_name","member_id":"member_id"}', PASSENTRY_GROUP_TAG: 'pilot-2027',
   SENDER_NAME: 'ViCAFE Wallet', CONTACT_EMAIL: 'info@vicollective.ch',
   MAIL_PER_ADDRESS_PER_DAY: '3', MAIL_GLOBAL_PER_DAY: '1000', MAIL_QUOTA_RESERVE: '100',
   BURST_PER_MINUTE: '40', MIN_FILL_MS: '2000',
