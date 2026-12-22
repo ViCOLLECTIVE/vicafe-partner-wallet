@@ -11,12 +11,16 @@ Stand: 17.12.2026. Gelesen in der PassEntry-Doku (docs.passentry.com), Key nur l
 ## Was in PassEntry einzurichten ist
 - **Per-Karte-Werte freischalten lassen.** Namen pro Karte setzt man über die API als `pass.<Feld-ID> = {value}`. PassEntry schreibt dazu: «open beta, nur API, auf Anfrage». Bitte beim PassEntry-Support die Freischaltung für das verwendete Template verlangen. Ohne sie kann die Karte keinen Namen tragen.
 - **Apple-Zertifikat:** nichts zu tun. Eine Testkarte der Vorlage liess sich auf einem iPhone im Apple Wallet hinzufügen. Die Apple-Kennung ist also vorhanden. Falls nicht: PassEntry-Support kontaktieren.
-- **Template anpassen** (aktuell: schwarzer Hintergrund, Felder `gültig`, `vornae`, `nachname`, `firma`, `email`):
-  - Hintergrund Amber `#E6B97D`, Text `#262626`, ViCAFE-Logo.
-  - Feld «Name» gross (Header oder Central), «<Partner> 20 %», «Gültig bis 31.03.2027», Mitgliedsnummer als Text.
-  - Feld-ID `vornae` ist ein Tippfehler. Besser neu anlegen (`vorname`, `nachname`, `mitgliedsnummer`) und in `PASSENTRY_FIELD_MAP` eintragen.
-  - Feld `email` und `firma` entfernen: die E-Mail-Adresse gehört nicht auf die Karte (Datensparsamkeit).
-  - Felder, die pro Karte gefüllt werden, müssen im Template überschreibbar sein (`overrideFieldValue`).
+- **Template (Stand 22.12.2026, umgebaut und veröffentlicht):** Hintergrund `#E6B97D`, Text und Label `#262626`, schwarzes ViCAFE-Logo (transparent). Felder:
+  | Position | ID | Label | Wert |
+  |---|---|---|---|
+  | Header | `gültig` | Partner-Name | Standard «20 %» |
+  | Detail 1 | `g_ltig_bis` | Gültig bis | Standard «2027» (fester Text) |
+  | Detail 2 | `mitgliedsnr` | Mitgliedsnr. | pro Karte |
+  | Detail 3 | `name` | Name | pro Karte (Vor- und Nachname) |
+
+  Die Karte läuft trotzdem am 31.03.2027 ab, das setzt das Backend pro Karte (`expiresAt`). Die Header-ID bleibt `gültig`, weil sie sich bei PassEntry nicht ändern lässt. Das Loyalty-Layout kennt kein grosses Mittelfeld, deshalb steht der Name als Detailfeld. Neue Felder bekommen ihre ID aus dem Label (Umlaute werden zu `_`).
+- Ein Schalter «Override value per pass» existiert in der Oberfläche nicht. Felder ohne Standardwert lassen sich pro Karte per API füllen (im Test bestätigt).
 - Barcode: PassEntry verlangt keinen. Standard ist **aus**. Falls PassEntry oder Google Wallet trotzdem einen verlangt, `PASSENTRY_BARCODE=true` setzen: QR mit der Mitgliedsnummer. **Er wird an der Kasse nicht gescannt.**
 
 ## Betriebsart «Formular» (`PASS_PROVIDER=passentry_form`), Pilot-Variante ohne API
@@ -42,7 +46,7 @@ Kein API-Key nötig, keine Freischaltung von Per-Karte-Werten. Nach der Bestäti
 | `MOCK_PROVIDER` | `false` im Betrieb |
 | `PASSENTRY_API_KEY` | Key (nur hier, nie im Repo) |
 | `PASSENTRY_TEMPLATE_ID` | Vorlagen-ID aus dem PassEntry-Dashboard oder per `GET /api/v1/pass-templates` |
-| `PASSENTRY_FIELD_MAP` | JSON: Quelle → Feld-ID. Quellen: `first_name`, `last_name`, `full_name`, `member_id`, `valid_until`, `discount`, `partner`. Standard: `{"first_name":"vornae","last_name":"nachname"}` |
+| `PASSENTRY_FIELD_MAP` | JSON: Quelle → Feld-ID. Quellen: `first_name`, `last_name`, `full_name`, `member_id`, `valid_until`, `discount`, `partner`. Standard: `{"full_name":"name","member_id":"mitgliedsnr"}` |
 | `PASSENTRY_BARCODE` | `false` (Standard) oder `true` |
 
 ## Grenzen

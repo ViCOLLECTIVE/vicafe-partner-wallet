@@ -14,7 +14,7 @@
   "PASSENTRY_GROUP_TAG": "pilot-2027",
   "PASSENTRY_BASE_URL": "https://api.passentry.com",
   "PASSENTRY_TEMPLATE_ID": "<Vorlagen-ID aus PassEntry>",
-  "PASSENTRY_FIELD_MAP": "{\"first_name\":\"<Feld-ID Vorname>\",\"last_name\":\"<Feld-ID Nachname>\",\"member_id\":\"<Feld-ID Mitgliedsnr>\"}",
+  "PASSENTRY_FIELD_MAP": "{\"full_name\":\"name\",\"member_id\":\"mitgliedsnr\"}",
   "PASSENTRY_API_KEY": "<NUR in den Script Properties>",
   "SENDER_NAME": "ViCAFE Wallet",
   "CONTACT_EMAIL": "info@vicollective.ch",

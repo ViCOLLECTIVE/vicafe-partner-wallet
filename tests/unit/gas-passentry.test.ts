@@ -31,8 +31,8 @@ describe('PassEntryProvider', () => {
     expect(calls[1].method).toBe('POST');
     expect(calls[1].path).toBe('/api/v1/passes?passTemplate=tpl123&extId=PTN-000007');
     expect(calls[1].body.pass.expiresAt).toBe('2027-03-31T21:59:00.000Z');
-    expect(calls[1].body.pass.first_name).toEqual({ value: 'Anna' });
-    expect(calls[1].body.pass.last_name).toEqual({ value: 'Muster' });
+    expect(calls[1].body.pass.name).toEqual({ value: 'Anna Muster' });
+    expect(calls[1].body.pass.mitgliedsnr).toEqual({ value: 'PTN-000007' });
     expect(calls[1].body.pass.barcode).toBeUndefined();
     expect(JSON.stringify(calls[1].body)).not.toContain('anna@partner.example'); // keine E-Mail auf der Karte
   });
