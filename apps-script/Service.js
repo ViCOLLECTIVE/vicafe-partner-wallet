@@ -26,10 +26,10 @@ function createService(d) {
     return null;
   }
 
-  function sendConfirmation(member) {
+  function sendConfirmation(member, locale) {
     var now = d.now(), token = d.newToken();
     store.addToken({ token_hash: sha256Hex(token), kind: 'mail', member_id: member.member_id, created_at: iso(now), expires_at: iso(addHours(now, cfg.tokenTtlHours)), used_at: '' });
-    var msg = buildConfirmMail({ firstName: member.first_name, link: cfg.siteUrl + '/karte/?t=' + token, locale: member.locale, ttlHours: cfg.tokenTtlHours, contactEmail: cfg.contactEmail, partner: cfg.partner, discountPct: cfg.discountPct });
+    var msg = buildConfirmMail({ firstName: member.first_name, link: cfg.siteUrl + '/karte/?t=' + token, locale: locale || member.locale, ttlHours: cfg.tokenTtlHours, contactEmail: cfg.contactEmail, partner: cfg.partner });
     d.sendMail(msg, member.email_work);
     d.counters.addMail(ymd(now));
     store.log('mail_sent', member.member_id, 'confirm');
@@ -89,7 +89,7 @@ function createService(d) {
         member = existing;
         store.log('register', member.member_id, 'existing');
       }
-      sendConfirmation(member);
+      sendConfirmation(member, consent.locale); // Sprache der aktuellen Anmeldung, auch bei bereits vorhandener Zeile
       return ok();
     });
   }
