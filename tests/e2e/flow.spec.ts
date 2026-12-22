@@ -85,11 +85,11 @@ test.describe('Anmeldung bis Karte', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
-  test('Englischer Browser startet auf Englisch', async ({ browser }) => {
+  test('Englischer Browser startet trotzdem auf Deutsch', async ({ browser }) => {
     const ctx = await browser.newContext({ locale: 'en-GB' });
     const page = await ctx.newPage();
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     await ctx.close();
   });
 

@@ -6,22 +6,16 @@ const STORE_KEY = 'vv-lang';
 const dicts: Record<Locale, Record<MsgKey, string>> = { de, en };
 const listeners: Array<() => void> = [];
 
-/** Deutsch ist Standard. Englisch nur, wenn der Browser (nach Deutsch) Englisch bevorzugt. */
-export function detectLocale(langs: readonly string[], stored?: string | null): Locale {
-  if (stored === 'de' || stored === 'en') return stored;
-  for (const l of langs) {
-    const p = l.toLowerCase().slice(0, 2);
-    if (p === 'de') return 'de';
-    if (p === 'en') return 'en';
-  }
-  return 'de';
+/** Deutsch ist immer der Standard, unabhängig von der Browsersprache. Englisch nur, wenn die Person es selbst gewählt hat. */
+export function detectLocale(stored?: string | null): Locale {
+  return stored === 'en' ? 'en' : 'de';
 }
 
 function readStored(): string | null {
   try { return localStorage.getItem(STORE_KEY); } catch { return null; }
 }
 
-let locale: Locale = detectLocale(navigator.languages?.length ? navigator.languages : [navigator.language], readStored());
+let locale: Locale = detectLocale(readStored());
 
 export const getLocale = (): Locale => locale;
 

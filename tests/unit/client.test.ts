@@ -47,13 +47,12 @@ describe('Validierung (Client)', () => {
 });
 
 describe('Sprache', () => {
-  it('Deutsch ist Standard, Englisch nur wenn bevorzugt, gespeicherte Wahl gewinnt', () => {
-    expect(detectLocale(['de-CH', 'en'])).toBe('de');
-    expect(detectLocale(['en-GB', 'de'])).toBe('en');
-    expect(detectLocale(['fr-CH', 'it'])).toBe('de');
-    expect(detectLocale([])).toBe('de');
-    expect(detectLocale(['de-CH'], 'en')).toBe('en');
-    expect(detectLocale(['en-US'], 'kaputt')).toBe('en');
+  it('Deutsch ist immer Standard, Englisch nur nach eigener Wahl', () => {
+    expect(detectLocale()).toBe('de');
+    expect(detectLocale(null)).toBe('de');
+    expect(detectLocale('de')).toBe('de');
+    expect(detectLocale('en')).toBe('en');
+    expect(detectLocale('kaputt')).toBe('de');
   });
   it('DE und EN haben exakt dieselben Schlüssel und keine leeren Texte', () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(de).sort());
