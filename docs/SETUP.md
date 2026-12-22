@@ -65,7 +65,7 @@ Annahme, die ich nicht live prüfen konnte: Der Browser darf die Antwort der App
 4. In PassEntry unter «Passes» die Karte ansehen, Testkarten danach über Menü «Löschbegehren bearbeiten …» entfernen.
 
 ## 9. Live schalten
-- [ ] Datenschutzhinweis (`docs/PRIVACY.md`) von der verantwortlichen Person freigeben lassen, Entwurfs-Hinweis auf der Seite entfernen.
+- [x] Datenschutzhinweis (`docs/PRIVACY.md`) freigegeben, Entwurfs-Hinweis entfernt.
 - [x] Offizielle Apple-Badges (SVG) und Google-Badges (PNG), DE und EN, liegen unverändert in `public/badges/`.
 - [ ] `DELETE_ALLOWED_EMAILS` setzen (Adressen der Personen, die «Karten jetzt löschen» ausführen dürfen, kommagetrennt). Leer = niemand.
 - [ ] `TEST_MODE=false`, `MOCK_PROVIDER=false`, Tab `Config` kontrollieren.

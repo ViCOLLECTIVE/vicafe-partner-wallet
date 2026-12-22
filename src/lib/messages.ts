@@ -114,7 +114,7 @@ export const de = {
   'footer.pilot': 'ViCAFE × {partner} · Pilot bis {date}',
 
   'priv.title': 'Datenschutzhinweis: ViCAFE Wallet-Karte',
-  'priv.stand': 'Fassung 17.12.2026 · Entwurf, vor Livegang freigeben lassen',
+  'priv.stand': 'Fassung 17.12.2026',
 } as const;
 
 export type MsgKey = keyof typeof de;
@@ -234,5 +234,5 @@ export const en: Record<MsgKey, string> = {
   'footer.pilot': 'ViCAFE × {partner} · Pilot until {date}',
 
   'priv.title': 'Privacy notice: ViCAFE wallet card',
-  'priv.stand': 'Version 17 Dec 2026 · Draft, to be approved before go-live',
+  'priv.stand': 'Version 17 Dec 2026',
 };

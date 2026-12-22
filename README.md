@@ -41,7 +41,7 @@ Im Repo steht kein Partnername. Name, Domain und Nummernpräfix kommen aus Einst
 - [`docs/SETUP.md`](docs/SETUP.md): Schritt für Schritt einrichten und live schalten (ohne Programmierkenntnisse)
 - [`docs/PASSENTRY.md`](docs/PASSENTRY.md): Kartenvorlage und Anbindung
 - [`docs/DATEN.md`](docs/DATEN.md): welche Daten wo liegen, Export, Löschung
-- [`docs/PRIVACY.md`](docs/PRIVACY.md): Datenschutzhinweis (Entwurf, vor Livegang freigeben)
+- [`docs/PRIVACY.md`](docs/PRIVACY.md): Datenschutzhinweis (freigegeben)
 - [`docs/TESTLISTE.md`](docs/TESTLISTE.md): manuelle Tests auf echten Geräten
 - [`apps-script/README.md`](apps-script/README.md): Backend, API
 - [`spike/README.md`](spike/README.md): Test, ob der Browser Apps-Script-Antworten lesen darf
