@@ -18,7 +18,7 @@ Vor Livegang, mit echter Karte (nicht Mock). Pro Zeile ✔ oder ✘ plus Bemerku
 | 12 | Beliebig | Gleiche Adresse nochmals anmelden | Neue Mail, keine zweite Zeile, keine zweite Karte | |
 | 13 | Beliebig | @gmail.com als Arbeits-Adresse | Verständliche Fehlermeldung | |
 | 14 | iPhone SE oder kleines Handy | Formular | «Senden» ohne Scrollen sichtbar | |
-| 15 | Beliebig | Karte im Wallet ansehen | Name, «<Partner> 20 %», «Gültig bis 30.06.2027», Mitgliedsnummer, ViCAFE-Design, keine E-Mail | |
+| 15 | Beliebig | Karte im Wallet ansehen | Name, «<Partner> 20 %», «Gültig bis 31.03.2027», Mitgliedsnummer, ViCAFE-Design, keine E-Mail | |
 | 16 | Beliebig | Sprache EN | Alle Texte englisch, Mail ebenfalls bei EN-Anmeldung | |
 | 17 | Beliebig | Mail im Spam? | Bestätigungsmail kommt im Posteingang an (mit einer Adresse der Partnerfirma prüfen, deren Mailfilter!) | |
 | 18 | Beliebig | Sheet nach den Tests | Zeilen korrekt, Log ohne Personendaten, Dashboard zählt | |

@@ -13,7 +13,7 @@ export const config = {
   allowedDomains: list(env.VITE_ALLOWED_DOMAINS as string | undefined, 'partner.example'),
   defaultDomain: ((env.VITE_DEFAULT_DOMAIN as string | undefined) ?? 'partner.example').toLowerCase(),
   contactEmail: (env.VITE_CONTACT_EMAIL as string | undefined) ?? 'info@vicollective.ch',
-  passExpiresAt: (env.VITE_PASS_EXPIRES_AT as string | undefined) ?? '2027-06-30T23:59:00+02:00',
+  passExpiresAt: (env.VITE_PASS_EXPIRES_AT as string | undefined) ?? '2027-03-31T23:59:00+02:00',
   passValidFrom: (env.VITE_PASS_VALID_FROM as string | undefined) ?? '2027-01-01',
   privacyVersion: (env.VITE_PRIVACY_VERSION as string | undefined) ?? '2026-12-17',
   consentTextVersion: (env.VITE_CONSENT_TEXT_VERSION as string | undefined) ?? 'nl-2026-12-17',

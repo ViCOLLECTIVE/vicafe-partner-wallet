@@ -83,8 +83,8 @@ describe('Plattform', () => {
 
 describe('Datum', () => {
   it('Ablaufdatum in Zürcher Zeit, kurz vor Mitternacht bleibt am selben Tag', () => {
-    expect(formatDate('2027-06-30T23:59:00+02:00', 'de')).toBe('30.06.2027');
-    expect(formatDate('2027-06-30T23:59:00+02:00', 'en')).toMatch(/30 Jun(e)? 2027/);
+    expect(formatDate('2027-03-31T23:59:00+02:00', 'de')).toBe('31.03.2027');
+    expect(formatDate('2027-03-31T23:59:00+02:00', 'en')).toMatch(/31 Mar(ch)? 2027/);
     expect(formatDate('kaputt', 'de')).toBe('');
   });
 });

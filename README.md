@@ -1,6 +1,6 @@
 # ViCAFE Partner-Wallet: Wallet-Karte für Mitarbeitende eines Partnerunternehmens
 
-Anmeldeseite, über die Mitarbeitende eines Partnerunternehmens eine Wallet-Karte (Apple Wallet oder Google Wallet) bekommen: 20 % auf Kaffeegetränke in allen 19 ViCAFE Espresso Bars. Pilot Januar bis Juni 2027, alle Karten laufen am 30.06.2027 ab.
+Anmeldeseite, über die Mitarbeitende eines Partnerunternehmens eine Wallet-Karte (Apple Wallet oder Google Wallet) bekommen: 20 % auf Kaffeegetränke in allen 19 ViCAFE Espresso Bars. Pilot Januar bis März 2027, alle Karten laufen am 31.03.2027 ab.
 
 ## Ablauf für Mitarbeitende
 1. Seite öffnen, Vorname, Nachname und Firmen-E-Mail eintragen (private E-Mail und Newsletter sind freiwillig).

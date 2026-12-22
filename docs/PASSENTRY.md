@@ -4,7 +4,7 @@ Stand: 17.12.2026. Gelesen in der PassEntry-Doku (docs.passentry.com), Key nur l
 
 ## Was die Anbindung macht
 1. Nach dem Klick im Bestätigungsmail sucht das Backend per `extId` (= Mitgliedsnummer, z. B. `PTN-000007`) nach einer vorhandenen Karte. Gibt es keine, legt es eine an. So entsteht nie eine zweite Karte pro Person.
-2. `POST /api/v1/passes?passTemplate=<ID>&extId=<Mitgliedsnummer>` mit Ablaufdatum (`expiresAt`, 30.06.2027 23:59 Zürich, in UTC umgerechnet) und den Feldwerten.
+2. `POST /api/v1/passes?passTemplate=<ID>&extId=<Mitgliedsnummer>` mit Ablaufdatum (`expiresAt`, 31.03.2027 23:59 Zürich, in UTC umgerechnet) und den Feldwerten.
 3. Die Webseite bekommt den Link der gehosteten Installationsseite von PassEntry (`downloadUrl`). Sie erkennt iPhone und Android selbst. Am Desktop zeigt sie einen QR-Code.
 4. Bei Ablauf deaktiviert PassEntry die Karte selbst (wird stündlich verarbeitet). Bei `deleteMember()` wird die Karte deaktiviert und danach «nullified» (Name usw. bei PassEntry entfernt, nicht umkehrbar).
 
@@ -13,7 +13,7 @@ Stand: 17.12.2026. Gelesen in der PassEntry-Doku (docs.passentry.com), Key nur l
 - **Apple-Zertifikat:** nichts zu tun. Eine Testkarte der Vorlage liess sich auf einem iPhone im Apple Wallet hinzufügen. Die Apple-Kennung ist also vorhanden. Falls nicht: PassEntry-Support kontaktieren.
 - **Template anpassen** (aktuell: schwarzer Hintergrund, Felder `gültig`, `vornae`, `nachname`, `firma`, `email`):
   - Hintergrund Amber `#E6B97D`, Text `#262626`, ViCAFE-Logo.
-  - Feld «Name» gross (Header oder Central), «<Partner> 20 %», «Gültig bis 30.06.2027», Mitgliedsnummer als Text.
+  - Feld «Name» gross (Header oder Central), «<Partner> 20 %», «Gültig bis 31.03.2027», Mitgliedsnummer als Text.
   - Feld-ID `vornae` ist ein Tippfehler. Besser neu anlegen (`vorname`, `nachname`, `mitgliedsnummer`) und in `PASSENTRY_FIELD_MAP` eintragen.
   - Feld `email` und `firma` entfernen: die E-Mail-Adresse gehört nicht auf die Karte (Datensparsamkeit).
   - Felder, die pro Karte gefüllt werden, müssen im Template überschreibbar sein (`overrideFieldValue`).
@@ -26,14 +26,14 @@ Kein API-Key nötig, keine Freischaltung von Per-Karte-Werten. Nach der Bestäti
 1. Formular aktivieren, Formularname festlegen. Adresse: `https://form.passentry.com/<formularname>`.
 2. Keine Formularfelder anlegen. Dann erzeugt PassEntry die Karte direkt beim Aufruf.
 3. «Custom query parameters»: Parameter den Template-Feldern zuordnen (z. B. `first_name`, `last_name`, `member_id`). Namen müssen mit `PASSENTRY_FORM_PARAMS` übereinstimmen.
-4. Template wie oben anpassen (Amber, Name gross, «Gültig bis 30.06.2027» als fester Text, keine E-Mail auf der Karte).
+4. Template wie oben anpassen (Amber, Name gross, «Gültig bis 31.03.2027» als fester Text, keine E-Mail auf der Karte).
 
 **Script Properties:** `PASS_PROVIDER=passentry_form`, `PASSENTRY_FORM_URL=https://form.passentry.com/<formularname>`, `PASSENTRY_FORM_PARAMS` (JSON Quelle → Parametername, Standard `{"first_name":"first_name","last_name":"last_name","member_id":"member_id"}`), `PASSENTRY_GROUP_TAG` (Standard `pilot-2027`, nur a-z, 0-9, `-`, `_`).
 
 **Grenzen dieser Variante:**
 - Die Adresse ist fälschbar, Mehrfachkarten sind möglich. Am Tresen zählt der Ausweis plus Karte.
 - Keine automatische Zuordnung Karte ↔ Mitgliedsnummer (`pass_id` ist `form:<Nr>`).
-- Kein Ablaufdatum pro Karte: am 30.06.2027 im Dashboard alle Karten mit dem Gruppen-Tag `pilot-2027` gesammelt deaktivieren.
+- Kein Ablaufdatum pro Karte: am 31.03.2027 im Dashboard alle Karten mit dem Gruppen-Tag `pilot-2027` gesammelt deaktivieren. Gelöscht wird danach über das Sheet-Menü «Karten jetzt löschen» (die Karten selbst bei Formular-Betrieb von Hand).
 - Löschen auf Wunsch (`deleteMember`) anonymisiert nur die Zeile. Die Karte muss im Dashboard von Hand gelöscht werden (nach Vor- und Nachname suchen). Die Funktion meldet das.
 
 ## Script Properties (Apps Script)

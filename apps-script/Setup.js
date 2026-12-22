@@ -9,7 +9,8 @@ function onOpen() {
     .addItem('Migrationsliste erstellen', 'buildMigrationList')
     .addItem('Löschbegehren bearbeiten …', 'deleteMemberPrompt')
     .addSeparator()
-    .addItem('Aufbewahrung jetzt ausführen', 'runRetention')
+    .addItem('Status «abgelaufen» jetzt setzen', 'runRetention')
+    .addItem('Karten jetzt löschen …', 'cleanupCardsPrompt')
     .addToUi();
 }
 
@@ -30,6 +31,8 @@ function lockSheet_(sh, description) {
 
 function buildDashboard_(sh) {
   sh.clear();
+  var expiry = new Date(getConfig().passExpiresAt);
+  expiry = new Date(Utilities.formatDate(expiry, 'Europe/Zurich', 'yyyy/MM/dd'));
   var rows = [
     ['ViCAFE × ' + getConfig().partner + ' Wallet-Pilot', ''],
     ['', ''],
@@ -42,17 +45,22 @@ function buildDashboard_(sh) {
     ['Android', '=COUNTIF(Members!N2:N,"android")'],
     ['Desktop (noch nicht aufs Handy gewechselt)', '=COUNTIF(Members!N2:N,"desktop")'],
     ['', ''],
+    ['Karten, die noch nicht gelöscht sind', '=COUNTIFS(Members!O2:O,"?*",Members!D2:D,"<>anonymized")'],
+    ['Karten laufen ab am', expiry],
+    ['Tage seit Ablauf', '=MAX(0,TODAY()-B13)'],
+    ['', ''],
     ['Anmeldungen pro Woche (Montag)', 'Anzahl']
   ];
   sh.getRange(1, 1, rows.length, 2).setValues(rows);
   for (var n = 0; n < 12; n++) {
-    var r = 13 + n;
+    var r = 17 + n;
     sh.getRange(r, 1).setFormula('=TODAY()-WEEKDAY(TODAY(),2)+1-' + (7 * n)).setNumberFormat('dd.mm.yyyy');
     sh.getRange(r, 2).setFormula('=SUMPRODUCT((LEFT(Members!$B$2:$B,10)>=TEXT(A' + r + ',"yyyy-mm-dd"))*(LEFT(Members!$B$2:$B,10)<TEXT(A' + r + '+7,"yyyy-mm-dd")))');
   }
   sh.getRange('B7').setNumberFormat('0.0%');
   sh.getRange('A1').setFontSize(14).setFontWeight('bold');
-  sh.getRange('A12:B12').setFontWeight('bold');
+  sh.getRange('B13').setNumberFormat('dd.mm.yyyy');
+  sh.getRange('A16:B16').setFontWeight('bold');
   sh.setColumnWidth(1, 320);
 }
 
@@ -110,17 +118,58 @@ function setup() {
   return msg;
 }
 
-/** Datenschutz: täglicher Lauf (Trigger 03:00), manuell über das Menü möglich. */
+/** Täglicher Lauf (Trigger 03:00): setzt Karten nach PASS_EXPIRES_AT im Sheet auf «expired». Löscht nichts. */
 function runRetention() {
   var cfg = getConfig();
   return withScriptLock_(function () {
     var store = new SheetStore(getSpreadsheet_());
     var plan = planRetention(store.allMembers(), new Date(), cfg);
     var s = plan.stats;
-    if (s.expired || s.anonymized || s.pendingDropped) store.writeAllMembers(plan.members);
+    if (s.expired) store.writeAllMembers(plan.members);
     var cut = addHours(new Date(), -24 * 7).getTime();
     var purged = store.pruneTokens(function (t) { return new Date(t.expires_at).getTime() > cut; });
-    store.log('retention', '', 'expired=' + s.expired + ' anonymized=' + s.anonymized + ' pending=' + s.pendingDropped + ' tokens=' + purged);
+    store.log('retention', '', 'expired=' + s.expired + ' tokens=' + purged);
+    return s;
+  });
+}
+
+/** Menü «Karten jetzt löschen»: Berechtigung, Trockenlauf mit Anzahl, Bestätigung, Ausführung. */
+function cleanupCardsPrompt() {
+  var ui = SpreadsheetApp.getUi();
+  var cfg = getConfig();
+  var who = '';
+  try { who = Session.getActiveUser().getEmail(); } catch (e) { who = ''; }
+  if (!isCleanupAllowed(who, cfg)) {
+    ui.alert('Nicht erlaubt', 'Diese Funktion dürfen nur die in DELETE_ALLOWED_EMAILS eingetragenen Personen ausführen.', ui.ButtonSet.OK);
+    return;
+  }
+  var plan = planCardCleanup(new SheetStore(getSpreadsheet_()).allMembers());
+  if (plan.cards === 0 && plan.anonymize === 0) { ui.alert('Nichts zu löschen', 'Es gibt keine Karten und keine offenen Zeilen.', ui.ButtonSet.OK); return; }
+  var msg = 'Trockenlauf (noch nichts passiert):\n\n'
+    + '• Karten, die beim Anbieter gelöscht werden: ' + plan.cards + '\n'
+    + '• Zeilen, die anonymisiert werden: ' + plan.anonymize + '\n'
+    + '• Zeilen mit migrated_at (bleiben, nur Karte wird gelöscht): ' + plan.kept + '\n\n'
+    + 'Das ist nicht umkehrbar. Wirklich löschen?';
+  if (ui.alert('Karten jetzt löschen', msg, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  var r = cleanupCards_(who);
+  ui.alert('Ergebnis', 'Karten gelöscht: ' + r.cardsDeleted + '\nZeilen anonymisiert: ' + r.anonymized + '\nZeilen behalten (migriert): ' + r.kept + '\nFehlgeschlagen: ' + r.failed
+    + (r.remaining ? '\n\nNoch offen: ' + r.remaining + '. Bitte «Karten jetzt löschen» nochmals ausführen.' : '')
+    + (r.failed ? '\n\nFehlgeschlagene Zeilen bleiben unverändert. Bitte nochmals ausführen und das Log prüfen.' : '')
+    + (r.manualDelete ? '\n\nWICHTIG: Beim Formular-Betrieb müssen die Karten im PassEntry-Dashboard von Hand gelöscht werden.' : ''), ui.ButtonSet.OK);
+}
+
+function cleanupCards_(who) {
+  var cfg = getConfig();
+  return withScriptLock_(function () {
+    var store = new SheetStore(getSpreadsheet_());
+    var res = runCardCleanup(store.allMembers(), {
+      provider: getProvider(cfg), now: function () { return new Date(); }, sleep: function (ms) { Utilities.sleep(ms); },
+      budgetMs: 4.5 * 60 * 1000, pauseMs: 150
+    });
+    store.writeAllMembers(res.members);
+    store.pruneTokens(function (t) { return !res.doneIds[t.member_id]; });
+    var s = res.stats;
+    store.log('cleanup', '', 'cards=' + s.cardsDeleted + ' anonymized=' + s.anonymized + ' kept=' + s.kept + ' failed=' + s.failed + ' remaining=' + s.remaining + ' by=' + (who ? 'authorized' : 'unknown'));
     return s;
   });
 }

@@ -17,7 +17,7 @@ var SECRET_KEY_RE = /KEY|SECRET|TOKEN|SALT|PASSWORD/i;
 var CONFIG_DEFAULTS = {
   ALLOWED_DOMAINS: 'partner.example', TEST_MODE: 'false', TEST_DOMAINS: 'vicollective.ch', ALLOW_SUBDOMAINS: 'false',
   SITE_URL: 'https://example.invalid',
-  PASS_VALID_FROM: '2027-01-01', PASS_EXPIRES_AT: '2027-06-30T23:59:00+02:00',
+  PASS_VALID_FROM: '2027-01-01', PASS_EXPIRES_AT: '2027-03-31T23:59:00+02:00',
   MOCK_PROVIDER: 'true',
   PASSENTRY_BASE_URL: 'https://api.passentry.com', PASSENTRY_TEMPLATE_ID: '',
   PASSENTRY_FIELD_MAP: '{"first_name":"first_name","last_name":"last_name"}', PASSENTRY_BARCODE: 'false',
@@ -26,7 +26,7 @@ var CONFIG_DEFAULTS = {
   MAIL_PER_ADDRESS_PER_DAY: '3', MAIL_GLOBAL_PER_DAY: '1000', MAIL_QUOTA_RESERVE: '100',
   BURST_PER_MINUTE: '40', MIN_FILL_MS: '2000',
   TOKEN_TTL_HOURS: '48', HANDOFF_TTL_HOURS: '48',
-  RETENTION_MONTHS: '12', PENDING_RETENTION_DAYS: '30',
+  DELETE_ALLOWED_EMAILS: '',
   PARTNER: 'Partner', DISCOUNT_PCT: '20', SOURCE: 'pilot-2027', MEMBER_ID_PREFIX: 'PTN-', ODOO_TAG: 'Partner Pilot',
   TURNSTILE_ENABLED: 'false'
 };
@@ -62,8 +62,7 @@ function parseConfig(props) {
     minFillMs: num_(p.MIN_FILL_MS, 2000),
     tokenTtlHours: num_(p.TOKEN_TTL_HOURS, 48),
     handoffTtlHours: num_(p.HANDOFF_TTL_HOURS, 48),
-    retentionMonths: num_(p.RETENTION_MONTHS, 12),
-    pendingRetentionDays: num_(p.PENDING_RETENTION_DAYS, 30),
+    deleteAllowedEmails: String(p.DELETE_ALLOWED_EMAILS || '').split(/[,;\s]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean),
     partner: p.PARTNER, discountPct: num_(p.DISCOUNT_PCT, 20), source: p.SOURCE,
     memberIdPrefix: p.MEMBER_ID_PREFIX, odooTag: p.ODOO_TAG,
     turnstileEnabled: String(p.TURNSTILE_ENABLED).toLowerCase() === 'true' && !!p.TURNSTILE_SECRET

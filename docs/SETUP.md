@@ -61,12 +61,13 @@ Annahme, die ich nicht live prüfen konnte: Der Browser darf die Antwort der App
 1. Vorlage fertig einrichten und Freischaltung der Per-Karte-Werte abwarten, siehe `docs/PASSENTRY.md`.
 2. Script Properties: `PASSENTRY_API_KEY`, `PASSENTRY_TEMPLATE_ID`, `PASSENTRY_FIELD_MAP`, `MOCK_PROVIDER=false`.
    Alternative ohne API: `PASS_PROVIDER=passentry_form`, `PASSENTRY_FORM_URL`, `PASSENTRY_FORM_PARAMS` (siehe docs/PASSENTRY.md, Betriebsart «Formular»).
-3. Mit einer eigenen Adresse anmelden, Karte aufs iPhone und auf ein Android-Handy laden. Name und «Gültig bis 30.06.2027» prüfen.
+3. Mit einer eigenen Adresse anmelden, Karte aufs iPhone und auf ein Android-Handy laden. Name und «Gültig bis 31.03.2027» prüfen.
 4. In PassEntry unter «Passes» die Karte ansehen, Testkarten danach über Menü «Löschbegehren bearbeiten …» entfernen.
 
 ## 9. Live schalten
 - [ ] Datenschutzhinweis (`docs/PRIVACY.md`) von der verantwortlichen Person freigeben lassen, Entwurfs-Hinweis auf der Seite entfernen.
 - [ ] Offizielle Apple- und Google-Wallet-Badges (DE und EN) in `public/badges/` ersetzen (heute Platzhalter).
+- [ ] `DELETE_ALLOWED_EMAILS` setzen (Adressen der Personen, die «Karten jetzt löschen» ausführen dürfen, kommagetrennt). Leer = niemand.
 - [ ] `TEST_MODE=false`, `MOCK_PROVIDER=false`, Tab `Config` kontrollieren.
 - [ ] Testzeilen aus dem Sheet entfernen (Menü «Löschbegehren bearbeiten …»).
 - [ ] Testliste auf echten Geräten (`docs/TESTLISTE.md`).

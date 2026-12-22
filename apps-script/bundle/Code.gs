@@ -20,7 +20,7 @@ var SECRET_KEY_RE = /KEY|SECRET|TOKEN|SALT|PASSWORD/i;
 var CONFIG_DEFAULTS = {
   ALLOWED_DOMAINS: 'partner.example', TEST_MODE: 'false', TEST_DOMAINS: 'vicollective.ch', ALLOW_SUBDOMAINS: 'false',
   SITE_URL: 'https://example.invalid',
-  PASS_VALID_FROM: '2027-01-01', PASS_EXPIRES_AT: '2027-06-30T23:59:00+02:00',
+  PASS_VALID_FROM: '2027-01-01', PASS_EXPIRES_AT: '2027-03-31T23:59:00+02:00',
   MOCK_PROVIDER: 'true',
   PASSENTRY_BASE_URL: 'https://api.passentry.com', PASSENTRY_TEMPLATE_ID: '',
   PASSENTRY_FIELD_MAP: '{"first_name":"first_name","last_name":"last_name"}', PASSENTRY_BARCODE: 'false',
@@ -29,7 +29,7 @@ var CONFIG_DEFAULTS = {
   MAIL_PER_ADDRESS_PER_DAY: '3', MAIL_GLOBAL_PER_DAY: '1000', MAIL_QUOTA_RESERVE: '100',
   BURST_PER_MINUTE: '40', MIN_FILL_MS: '2000',
   TOKEN_TTL_HOURS: '48', HANDOFF_TTL_HOURS: '48',
-  RETENTION_MONTHS: '12', PENDING_RETENTION_DAYS: '30',
+  DELETE_ALLOWED_EMAILS: '',
   PARTNER: 'Partner', DISCOUNT_PCT: '20', SOURCE: 'pilot-2027', MEMBER_ID_PREFIX: 'PTN-', ODOO_TAG: 'Partner Pilot',
   TURNSTILE_ENABLED: 'false'
 };
@@ -65,8 +65,7 @@ function parseConfig(props) {
     minFillMs: num_(p.MIN_FILL_MS, 2000),
     tokenTtlHours: num_(p.TOKEN_TTL_HOURS, 48),
     handoffTtlHours: num_(p.HANDOFF_TTL_HOURS, 48),
-    retentionMonths: num_(p.RETENTION_MONTHS, 12),
-    pendingRetentionDays: num_(p.PENDING_RETENTION_DAYS, 30),
+    deleteAllowedEmails: String(p.DELETE_ALLOWED_EMAILS || '').split(/[,;\s]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean),
     partner: p.PARTNER, discountPct: num_(p.DISCOUNT_PCT, 20), source: p.SOURCE,
     memberIdPrefix: p.MEMBER_ID_PREFIX, odooTag: p.ODOO_TAG,
     turnstileEnabled: String(p.TURNSTILE_ENABLED).toLowerCase() === 'true' && !!p.TURNSTILE_SECRET
@@ -238,7 +237,8 @@ function sendMailReal(msg, to, cfg) {
  *   createPass(member)      → { pass_id }            idempotent pro member_id, nie zwei Karten für dieselbe Person
  *   getInstallLinks(pass_id)→ { apple, google }      URLs zum Hinzufügen
  *   expirePass(pass_id)     → void                   Karte beim Anbieter ablaufen lassen
- * Fehler: ProviderError werfen. Neue Anbieter (PassKit, Passcreator) = neue Klasse mit denselben drei Methoden.
+ *   deletePass(pass_id)     → void                   Karte und deren Daten beim Anbieter löschen (nicht umkehrbar)
+ * Fehler: ProviderError werfen. Neue Anbieter (PassKit, Passcreator) = neue Klasse mit denselben vier Methoden.
  */
 function ProviderError(message, code) { this.name = 'ProviderError'; this.message = message; this.code = code || 'provider'; }
 ProviderError.prototype = Object.create(Error.prototype);
@@ -254,6 +254,7 @@ MockProvider.prototype.getInstallLinks = function (passId) {
   return { apple: this.cfg.siteUrl + '/mock/' + passId + '.pkpass', google: 'https://pay.google.com/gp/v/save/' + passId };
 };
 MockProvider.prototype.expirePass = function () { /* nichts zu tun */ };
+MockProvider.prototype.deletePass = function (passId) { (this.deleted = this.deleted || []).push(passId); };
 
 /**
  * PassEntry (https://docs.passentry.com/api-reference/v1). Gelesen und gegen die OpenAPI-Beschreibung gebaut:
@@ -392,13 +393,13 @@ PassEntryProvider.prototype.expirePass = function (passId) {
   if (res.code !== 200 && res.code !== 202 && res.code !== 404) throw this.fail_(res, 'Deaktivieren');
 };
 
-/** DSGVO-Löschung: entfernt die dynamischen Daten (Name usw.) bei PassEntry. Nicht umkehrbar, zählt für die Abrechnung. */
-PassEntryProvider.prototype.erasePass = function (passId) {
+/** Löschung: Karte deaktivieren, dann «Nullify» (entfernt Name usw. bei PassEntry). Nicht umkehrbar. 404 = schon weg. */
+PassEntryProvider.prototype.deletePass = function (passId) {
+  this.expirePass(passId);
   var res = this.call_('POST', '/api/v1/passes/' + encodeURIComponent(passId) + '/nullify', null);
   if (res.code !== 200 && res.code !== 202 && res.code !== 404) throw this.fail_(res, 'Löschen');
 };
 
-MockProvider.prototype.erasePass = function () { /* nichts zu tun */ };
 
 /**
  * PassEntry-Formular («Pass forms», form.passentry.com): Karte entsteht, wenn die Person die Formular-Adresse öffnet.
@@ -426,7 +427,7 @@ PassEntryFormProvider.prototype.getInstallLinks = function (passId, member) {
   return { apple: url, google: url };
 };
 PassEntryFormProvider.prototype.expirePass = function () { /* von Hand im Dashboard (Gruppen-Tag) */ };
-PassEntryFormProvider.prototype.erasePass = function () { /* von Hand im Dashboard */ };
+PassEntryFormProvider.prototype.deletePass = function () { /* von Hand im Dashboard */ };
 
 /** PASS_PROVIDER: mock | passentry | passentry_form. Ohne Angabe gilt MOCK_PROVIDER (true = mock, sonst passentry). */
 function providerKind_(cfg) {
@@ -442,7 +443,11 @@ function getProvider(cfg) {
 }
 
 // ===== Retention.js =====
-/** Aufbewahrung: Karten nach PASS_EXPIRES_AT auf «expired», Zeilen 12 Monate danach anonymisieren (ausser migrated_at gesetzt). */
+/**
+ * Aufbewahrung. Es wird NICHTS automatisch gelöscht:
+ *  - Der tägliche Lauf setzt Karten nach PASS_EXPIRES_AT nur im Sheet auf «expired».
+ *  - Löschen passiert nur von Hand über das Menü «Karten jetzt löschen» (nur für DELETE_ALLOWED_EMAILS).
+ */
 
 function anonymizeMember(m, now, note) {
   var out = {};
@@ -453,23 +458,71 @@ function anonymizeMember(m, now, note) {
   return out;
 }
 
-/** Reine Planung. members: Liste von Member-Objekten. Gibt neue Liste plus Zähler zurück. */
+/** Reine Planung des täglichen Laufs: nur Status «expired». */
 function planRetention(members, now, cfg) {
   var expiresAt = new Date(cfg.passExpiresAt);
-  var anonAfter = addMonths(expiresAt, cfg.retentionMonths);
-  var pendingCut = addHours(now, -24 * cfg.pendingRetentionDays);
-  var stats = { expired: 0, anonymized: 0, pendingDropped: 0 };
+  var stats = { expired: 0 };
   var out = members.map(function (m) {
-    if (m.status === STATUS.ANONYMIZED) return m;
-    if (m.migrated_at) return m; // in die neue App übernommen: nicht anfassen
-    if (m.status === STATUS.PENDING && new Date(m.created_at).getTime() < pendingCut.getTime()) { stats.pendingDropped++; return anonymizeMember(m, now, 'pending expired ' + isoZurich(now).slice(0, 10)); }
-    if (now.getTime() > anonAfter.getTime()) { stats.anonymized++; return anonymizeMember(m, now); }
     if (now.getTime() > expiresAt.getTime() && (m.status === STATUS.CONFIRMED || m.status === STATUS.PASS_CREATED || m.status === STATUS.INSTALLED)) {
       stats.expired++; var c = {}; for (var k in m) c[k] = m[k]; c.status = STATUS.EXPIRED; return c;
     }
     return m;
   });
   return { members: out, stats: stats };
+}
+
+/** Wer «Karten jetzt löschen» ausführen darf (Liste in DELETE_ALLOWED_EMAILS, leer = niemand). */
+function isCleanupAllowed(email, cfg) {
+  var e = String(email || '').trim().toLowerCase();
+  return !!e && cfg.deleteAllowedEmails.indexOf(e) !== -1;
+}
+
+/**
+ * Trockenlauf. Betroffen sind alle Zeilen, die noch nicht anonymisiert sind.
+ *  - cards: Zeilen mit Karte (pass_id), die beim Anbieter gelöscht wird
+ *  - anonymize: Zeilen, die anonymisiert werden (alle ohne migrated_at)
+ *  - kept: Zeilen mit migrated_at: Karte wird gelöscht, die Zeile bleibt (pass_id geleert)
+ */
+function planCardCleanup(members) {
+  var open = members.filter(function (m) { return m.status !== STATUS.ANONYMIZED; });
+  var kept = open.filter(function (m) { return !!m.migrated_at; });
+  return {
+    cards: open.filter(function (m) { return !!m.pass_id; }).length,
+    anonymize: open.length - kept.length,
+    kept: kept.length
+  };
+}
+
+/**
+ * Ausführen. Löscht Karten beim Anbieter und anonymisiert die Zeilen (ausser migrated_at).
+ * Schlägt das Löschen einer Karte fehl, bleibt die Zeile unverändert (kann wiederholt werden).
+ * Zeitbudget (Apps Script bricht nach 6 Minuten ab): bei Überschreiten stoppen, erneut ausführen setzt fort.
+ * deps: { provider, now(): Date, sleep(ms), budgetMs, pauseMs }
+ */
+function runCardCleanup(members, deps) {
+  var start = deps.now().getTime();
+  var stats = { cardsDeleted: 0, anonymized: 0, kept: 0, failed: 0, remaining: 0, manualDelete: !!deps.provider.manualDelete };
+  var doneIds = {};
+  var stopped = false;
+  var out = members.map(function (m) {
+    if (m.status === STATUS.ANONYMIZED) return m;
+    if (!m.pass_id && m.migrated_at) return m;
+    if (stopped || deps.now().getTime() - start > deps.budgetMs) { stopped = true; stats.remaining++; return m; }
+    if (m.pass_id) {
+      try { deps.provider.deletePass(m.pass_id); stats.cardsDeleted++; } catch (e) { stats.failed++; return m; }
+      if (deps.pauseMs) deps.sleep(deps.pauseMs);
+    }
+    doneIds[m.member_id] = true;
+    var day = isoZurich(deps.now()).slice(0, 10);
+    if (m.migrated_at) {
+      var c = {}; for (var k in m) c[k] = m[k];
+      c.pass_id = ''; c.notes = (m.notes ? m.notes + '; ' : '') + 'card deleted ' + day;
+      stats.kept++; return c;
+    }
+    stats.anonymized++;
+    return anonymizeMember(m, deps.now(), 'cards deleted ' + day);
+  });
+  return { members: out, stats: stats, doneIds: doneIds };
 }
 
 // ===== Service.js =====
@@ -855,7 +908,7 @@ function buildMigrationList() {
   return { rows: table.rows.length };
 }
 
-/** Löschbegehren: Zeile anonymisieren, Karte beim Anbieter ablaufen lassen, Tokens löschen. Sucht Arbeits- und private Adresse. */
+/** Löschbegehren: Zeile anonymisieren, Karte beim Anbieter löschen, Tokens löschen. Sucht Arbeits- und private Adresse. */
 function deleteMember(email) {
   var cfg = getConfig();
   var parsed = parseEmail(email, { stripTag: true });
@@ -867,7 +920,7 @@ function deleteMember(email) {
     if (!hit) return 'Keine Zeile gefunden.';
     var note = 'deleted on request ' + isoZurich(new Date()).slice(0, 10);
     if (hit.pass_id) {
-      try { var prov = getProvider(cfg); prov.expirePass(hit.pass_id); if (prov.erasePass) prov.erasePass(hit.pass_id); if (prov.manualDelete) note += '; Karte bei PassEntry von Hand löschen (Name oder Nummer ' + hit.member_id + ')'; } catch (e) { note += '; provider expire failed, bitte manuell prüfen'; store.log('error', hit.member_id, 'expire_failed'); }
+      try { var prov = getProvider(cfg); prov.deletePass(hit.pass_id); if (prov.manualDelete) note += '; Karte bei PassEntry von Hand löschen (Name oder Nummer ' + hit.member_id + ')'; } catch (e) { note += '; provider expire failed, bitte manuell prüfen'; store.log('error', hit.member_id, 'expire_failed'); }
     }
     var anon = anonymizeMember(hit, new Date(), note);
     store.updateMember(hit.member_id, anon);
@@ -896,7 +949,8 @@ function onOpen() {
     .addItem('Migrationsliste erstellen', 'buildMigrationList')
     .addItem('Löschbegehren bearbeiten …', 'deleteMemberPrompt')
     .addSeparator()
-    .addItem('Aufbewahrung jetzt ausführen', 'runRetention')
+    .addItem('Status «abgelaufen» jetzt setzen', 'runRetention')
+    .addItem('Karten jetzt löschen …', 'cleanupCardsPrompt')
     .addToUi();
 }
 
@@ -917,6 +971,8 @@ function lockSheet_(sh, description) {
 
 function buildDashboard_(sh) {
   sh.clear();
+  var expiry = new Date(getConfig().passExpiresAt);
+  expiry = new Date(Utilities.formatDate(expiry, 'Europe/Zurich', 'yyyy/MM/dd'));
   var rows = [
     ['ViCAFE × ' + getConfig().partner + ' Wallet-Pilot', ''],
     ['', ''],
@@ -929,17 +985,22 @@ function buildDashboard_(sh) {
     ['Android', '=COUNTIF(Members!N2:N,"android")'],
     ['Desktop (noch nicht aufs Handy gewechselt)', '=COUNTIF(Members!N2:N,"desktop")'],
     ['', ''],
+    ['Karten, die noch nicht gelöscht sind', '=COUNTIFS(Members!O2:O,"?*",Members!D2:D,"<>anonymized")'],
+    ['Karten laufen ab am', expiry],
+    ['Tage seit Ablauf', '=MAX(0,TODAY()-B13)'],
+    ['', ''],
     ['Anmeldungen pro Woche (Montag)', 'Anzahl']
   ];
   sh.getRange(1, 1, rows.length, 2).setValues(rows);
   for (var n = 0; n < 12; n++) {
-    var r = 13 + n;
+    var r = 17 + n;
     sh.getRange(r, 1).setFormula('=TODAY()-WEEKDAY(TODAY(),2)+1-' + (7 * n)).setNumberFormat('dd.mm.yyyy');
     sh.getRange(r, 2).setFormula('=SUMPRODUCT((LEFT(Members!$B$2:$B,10)>=TEXT(A' + r + ',"yyyy-mm-dd"))*(LEFT(Members!$B$2:$B,10)<TEXT(A' + r + '+7,"yyyy-mm-dd")))');
   }
   sh.getRange('B7').setNumberFormat('0.0%');
   sh.getRange('A1').setFontSize(14).setFontWeight('bold');
-  sh.getRange('A12:B12').setFontWeight('bold');
+  sh.getRange('B13').setNumberFormat('dd.mm.yyyy');
+  sh.getRange('A16:B16').setFontWeight('bold');
   sh.setColumnWidth(1, 320);
 }
 
@@ -997,17 +1058,58 @@ function setup() {
   return msg;
 }
 
-/** Datenschutz: täglicher Lauf (Trigger 03:00), manuell über das Menü möglich. */
+/** Täglicher Lauf (Trigger 03:00): setzt Karten nach PASS_EXPIRES_AT im Sheet auf «expired». Löscht nichts. */
 function runRetention() {
   var cfg = getConfig();
   return withScriptLock_(function () {
     var store = new SheetStore(getSpreadsheet_());
     var plan = planRetention(store.allMembers(), new Date(), cfg);
     var s = plan.stats;
-    if (s.expired || s.anonymized || s.pendingDropped) store.writeAllMembers(plan.members);
+    if (s.expired) store.writeAllMembers(plan.members);
     var cut = addHours(new Date(), -24 * 7).getTime();
     var purged = store.pruneTokens(function (t) { return new Date(t.expires_at).getTime() > cut; });
-    store.log('retention', '', 'expired=' + s.expired + ' anonymized=' + s.anonymized + ' pending=' + s.pendingDropped + ' tokens=' + purged);
+    store.log('retention', '', 'expired=' + s.expired + ' tokens=' + purged);
+    return s;
+  });
+}
+
+/** Menü «Karten jetzt löschen»: Berechtigung, Trockenlauf mit Anzahl, Bestätigung, Ausführung. */
+function cleanupCardsPrompt() {
+  var ui = SpreadsheetApp.getUi();
+  var cfg = getConfig();
+  var who = '';
+  try { who = Session.getActiveUser().getEmail(); } catch (e) { who = ''; }
+  if (!isCleanupAllowed(who, cfg)) {
+    ui.alert('Nicht erlaubt', 'Diese Funktion dürfen nur die in DELETE_ALLOWED_EMAILS eingetragenen Personen ausführen.', ui.ButtonSet.OK);
+    return;
+  }
+  var plan = planCardCleanup(new SheetStore(getSpreadsheet_()).allMembers());
+  if (plan.cards === 0 && plan.anonymize === 0) { ui.alert('Nichts zu löschen', 'Es gibt keine Karten und keine offenen Zeilen.', ui.ButtonSet.OK); return; }
+  var msg = 'Trockenlauf (noch nichts passiert):\n\n'
+    + '• Karten, die beim Anbieter gelöscht werden: ' + plan.cards + '\n'
+    + '• Zeilen, die anonymisiert werden: ' + plan.anonymize + '\n'
+    + '• Zeilen mit migrated_at (bleiben, nur Karte wird gelöscht): ' + plan.kept + '\n\n'
+    + 'Das ist nicht umkehrbar. Wirklich löschen?';
+  if (ui.alert('Karten jetzt löschen', msg, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  var r = cleanupCards_(who);
+  ui.alert('Ergebnis', 'Karten gelöscht: ' + r.cardsDeleted + '\nZeilen anonymisiert: ' + r.anonymized + '\nZeilen behalten (migriert): ' + r.kept + '\nFehlgeschlagen: ' + r.failed
+    + (r.remaining ? '\n\nNoch offen: ' + r.remaining + '. Bitte «Karten jetzt löschen» nochmals ausführen.' : '')
+    + (r.failed ? '\n\nFehlgeschlagene Zeilen bleiben unverändert. Bitte nochmals ausführen und das Log prüfen.' : '')
+    + (r.manualDelete ? '\n\nWICHTIG: Beim Formular-Betrieb müssen die Karten im PassEntry-Dashboard von Hand gelöscht werden.' : ''), ui.ButtonSet.OK);
+}
+
+function cleanupCards_(who) {
+  var cfg = getConfig();
+  return withScriptLock_(function () {
+    var store = new SheetStore(getSpreadsheet_());
+    var res = runCardCleanup(store.allMembers(), {
+      provider: getProvider(cfg), now: function () { return new Date(); }, sleep: function (ms) { Utilities.sleep(ms); },
+      budgetMs: 4.5 * 60 * 1000, pauseMs: 150
+    });
+    store.writeAllMembers(res.members);
+    store.pruneTokens(function (t) { return !res.doneIds[t.member_id]; });
+    var s = res.stats;
+    store.log('cleanup', '', 'cards=' + s.cardsDeleted + ' anonymized=' + s.anonymized + ' kept=' + s.kept + ' failed=' + s.failed + ' remaining=' + s.remaining + ' by=' + (who ? 'authorized' : 'unknown'));
     return s;
   });
 }

@@ -12,7 +12,7 @@ Fassung 17.12.2026. **Entwurf, vor Livegang von der verantwortlichen Person frei
 
 **Empfänger:** Unsere Dienstleister für Wallet-Karten, Kundenverwaltung und Hosting sowie Apple und Google, nur in unserem Auftrag. Dabei können Daten auch ausserhalb der Schweiz verarbeitet werden, etwa in der EU, im Vereinigten Königreich oder in den USA. Wo kein angemessener Datenschutz besteht, sichern wir ihn mit geeigneten Garantien ab. Wir geben keine Daten an den Partner (Arbeitgeber der Teilnehmenden) oder andere Dritte für deren eigene Zwecke weiter.
 
-**Aufbewahrung:** Die Karte läuft am 30.06.2027 ab. Ohne Wechsel ins neue Programm löschen wir deine Daten spätestens 12 Monate danach.
+**Aufbewahrung:** Die Karte läuft am 31.03.2027 ab. Danach löschen wir die Karten und deine Daten von Hand, sobald der Pilot ausgewertet ist, ausser du wechselst ins neue Programm.
 
 **Deine Rechte:** Auskunft, Berichtigung, Löschung, Herausgabe und Widerspruch über info@vicollective.ch. Die Einwilligung zu Werbung kannst du jederzeit widerrufen (Abmeldelink in jeder Mail), die Karte bleibt gültig. Beschwerden sind beim EDÖB möglich.
 
@@ -20,5 +20,5 @@ Fassung 17.12.2026. **Entwurf, vor Livegang von der verantwortlichen Person frei
 ## Punkte für die Freigabe (meine Beobachtungen, keine Rechtsberatung)
 - Die Seite sagt «Abmeldelink in jeder Mail». Die Bestätigungsmail enthält keinen, denn sie ist eine Transaktionsmail. Der Link muss in den späteren Newslettern vorhanden sein.
 - Die Bestätigungsmail kommt von Google (Gmail/MailApp), dem Karten-Dienst PassEntry werden Name und Mitgliedsnummer übergeben. Beide gehören zu den «Dienstleistern», sind aber nicht namentlich genannt.
-- Unbestätigte Anmeldungen werden nach 30 Tagen anonymisiert. Das steht nicht im Text.
+- Es gibt keine automatische Löschung und keine feste Frist. Der Text sagt «sobald der Pilot ausgewertet ist». Bitte prüfen, ob eine konkrete Frist genannt werden muss. Unbestätigte Anmeldungen bleiben bis zur manuellen Löschung im Sheet.
 - Eine englische Fassung gibt es noch nicht.

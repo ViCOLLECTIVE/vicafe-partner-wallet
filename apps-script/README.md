@@ -11,7 +11,7 @@ Ausführlich Schritt für Schritt: `docs/SETUP.md`.
 | `SheetStore.js` | Sheet-Zugriff (Members, Tokens, Log) |
 | `Mail.js` | Bestätigungsmail (HTML und Text), Versand über `MailApp` |
 | `Providers.js` | `WalletProvider`-Vertrag, `MockProvider`, `PassEntryProvider` (siehe `docs/PASSENTRY.md`) |
-| `Retention.js` | Aufbewahrung: `expired`, Anonymisierung nach 12 Monaten |
+| `Retention.js` | `expired` setzen, «Karten jetzt löschen» (Trockenlauf, Ausführung), keine automatische Löschung |
 | `Export.js` | `exportForOdoo()`, `buildMigrationList()`, `deleteMember(email)` |
 | `Setup.js` | `setup()`, Menü «ViCAFE Wallet», Trigger, Dashboard |
 | `Code.js` | `doGet`/`doPost`, Verdrahtung mit LockService, CacheService, MailApp |

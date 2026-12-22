@@ -12,7 +12,7 @@ Zugriff nur für die berechtigten Personen der Projektleitung, nie per Link.
 | `Config` | Spiegel der Einstellungen, ohne Schlüssel |
 | `Export_Odoo`, `Migration` | werden bei Bedarf erzeugt |
 
-Status: `pending` (Mail gesendet) → `confirmed` → `pass_created` → `installed`; `expired` nach Ablauf; `anonymized` nach Aufbewahrung oder Löschung.
+Status: `pending` (Mail gesendet) → `confirmed` → `pass_created` → `installed`; `expired` nach Ablauf (nur im Sheet); `anonymized` nach «Karten jetzt löschen» oder Löschbegehren.
 Mitgliedsnummer: `PTN-000001` (Präfix über `MEMBER_ID_PREFIX`) aufsteigend. Keine Personalnummer.
 
 ## Was die Karte enthält (bei PassEntry)
@@ -25,11 +25,20 @@ Vorname, Nachname (nur wenn die Felder in der Vorlage zugeordnet sind), Mitglied
 - Exportdateien gehören in den Ordner `11_Loyalty`, Dateiname mit Endung `_CLAUDE` vor der Dateiendung, und werden nicht per Link geteilt.
 
 ## Aufbewahrung und Löschung
-- Karte läuft am 30.06.2027 ab. Status `expired`.
-- Anonymisierung (täglicher Lauf um 03:00 und über das Menü): 12 Monate nach Ablauf. Gelöscht werden Name, E-Mails, Newsletter-Zeitpunkt und Karten-ID. Bleiben: Mitgliedsnummer, Zeiten, Plattform, Sprache, Newsletter ja/nein (nur für die Statistik).
-- Unbestätigte Anmeldungen werden nach 30 Tagen anonymisiert (eigene Ergänzung, nicht im Auftrag gefordert).
-- **Löschbegehren:** Menü «Löschbegehren bearbeiten …», E-Mail-Adresse eingeben (Arbeits- oder private Adresse). Das Skript deaktiviert die Karte, löscht deren Daten bei PassEntry (nicht umkehrbar), anonymisiert die Zeile und entfernt die Tokens.
-- Wer ins neue Programm übernommen wurde: Datum in die Spalte `migrated_at` eintragen (von Hand). Diese Zeilen werden von der automatischen Anonymisierung nicht angefasst.
+**Es wird nichts automatisch gelöscht.**
+- Karte läuft am 31.03.2027 ab (`PASS_EXPIRES_AT`, Konfiguration). Der tägliche Lauf (03:00) setzt Karten danach nur im Sheet auf `expired`. Das gilt für `confirmed`, `pass_created` und `installed`.
+- Die Anonymisierung nach 12 Monaten und das Löschen unbestätigter Anmeldungen nach 30 Tagen gibt es nicht mehr. Unbestätigte Zeilen bleiben bis zur manuellen Löschung stehen.
+- **Menü «Karten jetzt löschen …»**, nur für Adressen in `DELETE_ALLOWED_EMAILS` (Noah, Oli, Pascal). Ablauf: Trockenlauf mit Anzahl (Karten, Zeilen, migrierte Zeilen), dann Bestätigungsdialog (Ja/Nein). Danach:
+  - Alle Karten werden beim Anbieter gelöscht (PassEntry: deaktivieren, dann «Nullify», nicht umkehrbar).
+  - Alle Zeilen werden anonymisiert (Status `anonymized`). Gelöscht werden Name, E-Mails, Newsletter-Zeitpunkt und Karten-ID. Bleiben: Mitgliedsnummer, Zeiten, Plattform, Sprache, Newsletter ja/nein (nur für die Statistik).
+  - **Ausnahme `migrated_at`:** Die Zeile bleibt unverändert, nur die Karte wird gelöscht (`pass_id` leer, Vermerk in `notes`).
+  - Schlägt das Löschen einer Karte fehl, bleibt die Zeile unverändert. Menü nochmals ausführen.
+  - Apps Script bricht nach 6 Minuten ab. Der Lauf hört nach 4,5 Minuten auf und meldet «Noch offen». Dann nochmals ausführen. Bei ca. 2900 Karten sind das einige Durchgänge (PassEntry: 10 Anfragen pro Sekunde).
+  - Beim Formular-Betrieb (`passentry_form`) kann das Skript keine Karten löschen. Das Menü anonymisiert dann nur die Zeilen und weist darauf hin, die Karten im PassEntry-Dashboard von Hand zu löschen (Gruppen-Tag `pilot-2027`).
+- **Löschbegehren einer Person:** Menü «Löschbegehren bearbeiten …», E-Mail-Adresse eingeben (Arbeits- oder private Adresse). Das Skript löscht die Karte beim Anbieter, anonymisiert die Zeile und entfernt die Tokens.
+- Wer ins neue Programm übernommen wurde: Datum in die Spalte `migrated_at` eintragen (von Hand).
+- **Dashboard:** «Karten, die noch nicht gelöscht sind» (Zeilen mit Karten-ID, nicht anonymisiert), Ablaufdatum und «Tage seit Ablauf».
+- Das Ereignis `cleanup` im Log enthält nur Zähler, keine Personendaten.
 
 ## Weitere Orte
 - Mailverlauf im Konto, das die Mails versendet («Gesendet»). Dort stehen Name und Adresse. Das Konto nur für diesen Zweck verwenden.

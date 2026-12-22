@@ -5,7 +5,7 @@ type Call = { method: string; path: string; body: any };
 
 function rig(props: Record<string, string> = {}, script: Array<(c: Call) => any> = []) {
   const g = loadGas();
-  const cfg = g.parseConfig({ MOCK_PROVIDER: 'false', PASSENTRY_TEMPLATE_ID: 'tpl123', PASSENTRY_API_KEY: 'k', PASS_EXPIRES_AT: '2027-06-30T23:59:00+02:00', ...props });
+  const cfg = g.parseConfig({ MOCK_PROVIDER: 'false', PASSENTRY_TEMPLATE_ID: 'tpl123', PASSENTRY_API_KEY: 'k', PASS_EXPIRES_AT: '2027-03-31T23:59:00+02:00', ...props });
   const calls: any[] = [];
   const sleeps: number[] = [];
   const http = (method: string, path: string, body: any) => {
@@ -30,7 +30,7 @@ describe('PassEntryProvider', () => {
     expect(calls[0].path).toBe('/api/v1/passes/PTN-000007');
     expect(calls[1].method).toBe('POST');
     expect(calls[1].path).toBe('/api/v1/passes?passTemplate=tpl123&extId=PTN-000007');
-    expect(calls[1].body.pass.expiresAt).toBe('2027-06-30T21:59:00.000Z');
+    expect(calls[1].body.pass.expiresAt).toBe('2027-03-31T21:59:00.000Z');
     expect(calls[1].body.pass.first_name).toEqual({ value: 'Anna' });
     expect(calls[1].body.pass.last_name).toEqual({ value: 'Muster' });
     expect(calls[1].body.pass.barcode).toBeUndefined();
@@ -50,7 +50,7 @@ describe('PassEntryProvider', () => {
     const pass = calls[1].body.pass;
     expect(pass.name).toEqual({ value: 'Anna Muster' });
     expect(pass.nr).toEqual({ value: 'PTN-000007' });
-    expect(pass.bis).toEqual({ value: '30.06.2027' });
+    expect(pass.bis).toEqual({ value: '31.03.2027' });
     expect(pass.angebot).toEqual({ value: 'Partner 20 %' });
     expect(pass.first_name).toBeUndefined();
     expect(pass['bad id!']).toBeUndefined();
@@ -85,9 +85,9 @@ describe('PassEntryProvider', () => {
     expect(() => bad.p.getInstallLinks('u')).toThrow();
   });
 
-  it('expirePass deaktiviert, erasePass nullifiziert, 404 ist kein Fehler', () => {
-    const { p, calls } = rig({}, [() => res(200), () => res(202), () => res(404)]);
-    p.expirePass('u'); p.erasePass('u'); p.erasePass('gone');
+  it('deletePass deaktiviert und nullifiziert, 404 ist kein Fehler', () => {
+    const { p, calls } = rig({}, [() => res(200), () => res(202), () => res(404), () => res(404)]);
+    p.deletePass('u'); p.deletePass('gone');
     expect(calls[0]).toMatchObject({ method: 'PATCH', path: '/api/v1/passes/u', body: { passAction: 'deactivate' } });
     expect(calls[1]).toMatchObject({ method: 'POST', path: '/api/v1/passes/u/nullify' });
   });

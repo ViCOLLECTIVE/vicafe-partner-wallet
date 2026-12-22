@@ -1,6 +1,6 @@
 import type { Locale } from './i18n';
 
-/** 30.06.2027 (de) bzw. 30 Jun 2027 (en), immer in Zürcher Zeit. */
+/** 31.03.2027 (de) bzw. 31 Mar 2027 (en), immer in Zürcher Zeit. */
 export function formatDate(iso: string, locale: Locale): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';

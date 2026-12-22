@@ -134,11 +134,11 @@ describe('Bestätigung und Karte', () => {
   it('Klick auf den Link: confirmed → pass_created, Karte und Installationslinks', () => {
     const r = setup();
     const res = confirmIn(r, tokenFromMail(r), 'android');
-    expect(res).toMatchObject({ ok: true, status: 'pass_created', expires_at: '2027-06-30T23:59:00+02:00', member: { first_name: 'Anna', last_name: 'Muster', member_id: 'PTN-000001' } });
+    expect(res).toMatchObject({ ok: true, status: 'pass_created', expires_at: '2027-03-31T23:59:00+02:00', member: { first_name: 'Anna', last_name: 'Muster', member_id: 'PTN-000001' } });
     expect(res.links.apple).toContain('mock-PTN-000001');
     expect(res.links.google).toContain('mock-PTN-000001');
     expect(res.handoff).toMatch(/^[a-f0-9]{64}$/);
-    expect(r.store.members[0]).toMatchObject({ status: 'pass_created', confirmed_at: '2026-12-20T11:00:00+01:00', platform: 'android', pass_provider: 'mock', pass_id: 'mock-PTN-000001', pass_expires_at: '2027-06-30T23:59:00+02:00' });
+    expect(r.store.members[0]).toMatchObject({ status: 'pass_created', confirmed_at: '2026-12-20T11:00:00+01:00', platform: 'android', pass_provider: 'mock', pass_id: 'mock-PTN-000001', pass_expires_at: '2027-03-31T23:59:00+02:00' });
   });
 
   it('Token ist einmalig: zweiter Klick → token_used', () => {

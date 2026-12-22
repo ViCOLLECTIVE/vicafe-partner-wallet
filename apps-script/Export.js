@@ -59,7 +59,7 @@ function buildMigrationList() {
   return { rows: table.rows.length };
 }
 
-/** Löschbegehren: Zeile anonymisieren, Karte beim Anbieter ablaufen lassen, Tokens löschen. Sucht Arbeits- und private Adresse. */
+/** Löschbegehren: Zeile anonymisieren, Karte beim Anbieter löschen, Tokens löschen. Sucht Arbeits- und private Adresse. */
 function deleteMember(email) {
   var cfg = getConfig();
   var parsed = parseEmail(email, { stripTag: true });
@@ -71,7 +71,7 @@ function deleteMember(email) {
     if (!hit) return 'Keine Zeile gefunden.';
     var note = 'deleted on request ' + isoZurich(new Date()).slice(0, 10);
     if (hit.pass_id) {
-      try { var prov = getProvider(cfg); prov.expirePass(hit.pass_id); if (prov.erasePass) prov.erasePass(hit.pass_id); if (prov.manualDelete) note += '; Karte bei PassEntry von Hand löschen (Name oder Nummer ' + hit.member_id + ')'; } catch (e) { note += '; provider expire failed, bitte manuell prüfen'; store.log('error', hit.member_id, 'expire_failed'); }
+      try { var prov = getProvider(cfg); prov.deletePass(hit.pass_id); if (prov.manualDelete) note += '; Karte bei PassEntry von Hand löschen (Name oder Nummer ' + hit.member_id + ')'; } catch (e) { note += '; provider expire failed, bitte manuell prüfen'; store.log('error', hit.member_id, 'expire_failed'); }
     }
     var anon = anonymizeMember(hit, new Date(), note);
     store.updateMember(hit.member_id, anon);

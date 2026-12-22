@@ -3,7 +3,8 @@
  *   createPass(member)      → { pass_id }            idempotent pro member_id, nie zwei Karten für dieselbe Person
  *   getInstallLinks(pass_id)→ { apple, google }      URLs zum Hinzufügen
  *   expirePass(pass_id)     → void                   Karte beim Anbieter ablaufen lassen
- * Fehler: ProviderError werfen. Neue Anbieter (PassKit, Passcreator) = neue Klasse mit denselben drei Methoden.
+ *   deletePass(pass_id)     → void                   Karte und deren Daten beim Anbieter löschen (nicht umkehrbar)
+ * Fehler: ProviderError werfen. Neue Anbieter (PassKit, Passcreator) = neue Klasse mit denselben vier Methoden.
  */
 function ProviderError(message, code) { this.name = 'ProviderError'; this.message = message; this.code = code || 'provider'; }
 ProviderError.prototype = Object.create(Error.prototype);
@@ -19,6 +20,7 @@ MockProvider.prototype.getInstallLinks = function (passId) {
   return { apple: this.cfg.siteUrl + '/mock/' + passId + '.pkpass', google: 'https://pay.google.com/gp/v/save/' + passId };
 };
 MockProvider.prototype.expirePass = function () { /* nichts zu tun */ };
+MockProvider.prototype.deletePass = function (passId) { (this.deleted = this.deleted || []).push(passId); };
 
 /**
  * PassEntry (https://docs.passentry.com/api-reference/v1). Gelesen und gegen die OpenAPI-Beschreibung gebaut:
@@ -157,13 +159,13 @@ PassEntryProvider.prototype.expirePass = function (passId) {
   if (res.code !== 200 && res.code !== 202 && res.code !== 404) throw this.fail_(res, 'Deaktivieren');
 };
 
-/** DSGVO-Löschung: entfernt die dynamischen Daten (Name usw.) bei PassEntry. Nicht umkehrbar, zählt für die Abrechnung. */
-PassEntryProvider.prototype.erasePass = function (passId) {
+/** Löschung: Karte deaktivieren, dann «Nullify» (entfernt Name usw. bei PassEntry). Nicht umkehrbar. 404 = schon weg. */
+PassEntryProvider.prototype.deletePass = function (passId) {
+  this.expirePass(passId);
   var res = this.call_('POST', '/api/v1/passes/' + encodeURIComponent(passId) + '/nullify', null);
   if (res.code !== 200 && res.code !== 202 && res.code !== 404) throw this.fail_(res, 'Löschen');
 };
 
-MockProvider.prototype.erasePass = function () { /* nichts zu tun */ };
 
 /**
  * PassEntry-Formular («Pass forms», form.passentry.com): Karte entsteht, wenn die Person die Formular-Adresse öffnet.
@@ -191,7 +193,7 @@ PassEntryFormProvider.prototype.getInstallLinks = function (passId, member) {
   return { apple: url, google: url };
 };
 PassEntryFormProvider.prototype.expirePass = function () { /* von Hand im Dashboard (Gruppen-Tag) */ };
-PassEntryFormProvider.prototype.erasePass = function () { /* von Hand im Dashboard */ };
+PassEntryFormProvider.prototype.deletePass = function () { /* von Hand im Dashboard */ };
 
 /** PASS_PROVIDER: mock | passentry | passentry_form. Ohne Angabe gilt MOCK_PROVIDER (true = mock, sonst passentry). */
 function providerKind_(cfg) {

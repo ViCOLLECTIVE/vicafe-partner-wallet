@@ -25,35 +25,86 @@ describe('Mail', () => {
 });
 
 describe('Aufbewahrung', () => {
-  const rc = g.parseConfig({ PASS_EXPIRES_AT: '2027-06-30T23:59:00+02:00' });
+  const rc = g.parseConfig({ PASS_EXPIRES_AT: '2027-03-31T23:59:00+02:00' });
   const run = (members: any[], at: string) => g.planRetention(members, new Date(at), rc);
 
+  it('Standard-Ablauf ist der 31.03.2027', () => {
+    expect(g.parseConfig({}).passExpiresAt).toBe('2027-03-31T23:59:00+02:00');
+  });
   it('vor dem Ablauf passiert nichts', () => {
-    const r = run([mem({})], '2027-06-30T10:00:00Z');
-    expect(r.members[0].status).toBe('pass_created');
+    expect(run([mem({})], '2027-03-31T10:00:00Z').members[0].status).toBe('pass_created');
   });
-  it('nach PASS_EXPIRES_AT → expired', () => {
-    const r = run([mem({}), mem({ member_id: 'PTN-000002', status: 'installed' }), mem({ member_id: 'PTN-000003', status: 'pending', created_at: '2027-06-25T10:00:00+02:00' })], '2027-07-01T10:00:00Z');
+  it('nach PASS_EXPIRES_AT nur Status expired, nichts wird gelöscht', () => {
+    const r = run([mem({}), mem({ member_id: 'PTN-000002', status: 'installed' }), mem({ member_id: 'PTN-000003', status: 'pending', created_at: '2027-03-25T10:00:00+01:00' })], '2027-04-01T10:00:00Z');
     expect(r.members.map((m: any) => m.status)).toEqual(['expired', 'expired', 'pending']);
-    expect(r.stats.expired).toBe(2);
-  });
-  it('12 Monate danach anonymisiert, Statistikfelder bleiben, Personendaten weg', () => {
-    const r = run([mem({ status: 'expired' })], '2028-07-01T10:00:00Z');
-    const m = r.members[0];
-    expect(m.status).toBe('anonymized');
-    for (const c of ['first_name', 'last_name', 'email_work', 'email_private', 'pass_id', 'newsletter_optin_at']) expect(m[c]).toBe('');
-    expect(m.member_id).toBe('PTN-000001');
-    expect(m.platform).toBe('ios');
-    expect(r.stats.anonymized).toBe(1);
-  });
-  it('migrated_at schützt vor Anonymisierung', () => {
-    const r = run([mem({ status: 'expired', migrated_at: '2027-01-04T08:00:00+01:00' })], '2028-07-01T10:00:00Z');
-    expect(r.members[0].status).toBe('expired');
+    expect(r.stats).toEqual({ expired: 2 });
     expect(r.members[0].email_work).toBe('anna@partner.example');
+    expect(r.members[0].pass_id).toBe('p1');
   });
-  it('nie bestätigte Anmeldungen werden nach 30 Tagen anonymisiert', () => {
-    const r = run([mem({ status: 'pending', created_at: '2026-11-01T10:00:00+01:00' }), mem({ member_id: 'PTN-000002', status: 'pending', created_at: '2026-12-10T10:00:00+01:00' })], '2026-12-20T10:00:00Z');
-    expect(r.members.map((m: any) => m.status)).toEqual(['anonymized', 'pending']);
+  it('keine automatische Anonymisierung, auch Jahre später nicht (weder bestätigt noch unbestätigt)', () => {
+    const r = run([mem({ status: 'expired' }), mem({ member_id: 'PTN-000002', status: 'pending', created_at: '2026-01-01T10:00:00+01:00' })], '2030-01-01T10:00:00Z');
+    expect(r.members.map((m: any) => m.status)).toEqual(['expired', 'pending']);
+    expect(r.members[0].first_name).toBe('Anna');
+  });
+});
+
+describe('Karten jetzt löschen', () => {
+  const clean = (members: any[], provider: any, extra: any = {}) => {
+    let t = Date.parse('2027-04-05T10:00:00Z');
+    return g.runCardCleanup(members, { provider, now: () => new Date(t), sleep: (ms: number) => { t += ms; }, budgetMs: 1000, pauseMs: 0, ...extra });
+  };
+  const prov = (failOn: string[] = []) => { const deleted: string[] = []; return { deleted, deletePass: (id: string) => { if (failOn.includes(id)) throw new Error('x'); deleted.push(id); } }; };
+  const sample = () => [
+    mem({ status: 'expired' }),
+    mem({ member_id: 'PTN-000002', pass_id: 'p2', status: 'expired', migrated_at: '2027-02-01T08:00:00+01:00' }),
+    mem({ member_id: 'PTN-000003', pass_id: '', status: 'pending', confirmed_at: '' }),
+    mem({ member_id: 'PTN-000004', pass_id: '', status: 'anonymized', first_name: '' }),
+  ];
+
+  it('Trockenlauf zählt Karten, Zeilen und migrierte Zeilen', () => {
+    expect(g.planCardCleanup(sample())).toEqual({ cards: 2, anonymize: 2, kept: 1 });
+  });
+  it('löscht alle Karten, anonymisiert ausser migrated_at; migrierte Zeile behält Daten, verliert nur die Karte', () => {
+    const p = prov();
+    const r = clean(sample(), p);
+    expect(p.deleted).toEqual(['p1', 'p2']);
+    const [a, b, c] = r.members;
+    expect(a.status).toBe('anonymized');
+    for (const k of ['first_name', 'last_name', 'email_work', 'email_private', 'pass_id']) expect(a[k]).toBe('');
+    expect(a.member_id).toBe('PTN-000001');
+    expect(b.status).toBe('expired'); expect(b.email_work).toBe('anna@partner.example'); expect(b.pass_id).toBe(''); expect(b.notes).toContain('card deleted');
+    expect(c.status).toBe('anonymized');
+    expect(r.stats).toMatchObject({ cardsDeleted: 2, anonymized: 2, kept: 1, failed: 0, remaining: 0 });
+  });
+  it('zweiter Lauf ändert nichts mehr', () => {
+    const first = clean(sample(), prov()).members;
+    const p = prov();
+    const r = clean(first, p);
+    expect(p.deleted).toEqual([]);
+    expect(r.stats).toMatchObject({ cardsDeleted: 0, anonymized: 0, kept: 0 });
+  });
+  it('Fehler beim Anbieter: Zeile bleibt unverändert, Lauf geht weiter', () => {
+    const r = clean([mem({}), mem({ member_id: 'PTN-000002', pass_id: 'p2' })], prov(['p1']));
+    expect(r.members[0].status).toBe('pass_created');
+    expect(r.members[0].first_name).toBe('Anna');
+    expect(r.members[1].status).toBe('anonymized');
+    expect(r.stats).toMatchObject({ failed: 1, cardsDeleted: 1, anonymized: 1 });
+  });
+  it('Zeitbudget: stoppt sauber, Rest wird gemeldet', () => {
+    const r = clean([mem({}), mem({ member_id: 'PTN-000002', pass_id: 'p2' }), mem({ member_id: 'PTN-000003', pass_id: 'p3' })], prov(), { pauseMs: 600 });
+    expect(r.stats.anonymized + r.stats.remaining).toBe(3);
+    expect(r.stats.remaining).toBeGreaterThan(0);
+    expect(r.members.filter((m: any) => m.status === 'pass_created').length).toBe(r.stats.remaining);
+  });
+  it('Formular-Betrieb meldet manuelles Löschen', () => {
+    expect(clean([mem({})], { manualDelete: true, deletePass() {} }).stats.manualDelete).toBe(true);
+  });
+  it('nur eingetragene Adressen dürfen löschen, leere Liste = niemand', () => {
+    const c = g.parseConfig({ DELETE_ALLOWED_EMAILS: 'A@vicollective.ch, b@vicollective.ch' });
+    expect(g.isCleanupAllowed('a@vicollective.ch', c)).toBe(true);
+    expect(g.isCleanupAllowed('x@vicollective.ch', c)).toBe(false);
+    expect(g.isCleanupAllowed('', c)).toBe(false);
+    expect(g.isCleanupAllowed('a@vicollective.ch', g.parseConfig({}))).toBe(false);
   });
 });
 

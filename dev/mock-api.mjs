@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 const PORT = Number(process.env.PORT ?? 8787);
 const SITE = process.env.SITE_URL ?? 'http://localhost:4173';
 const ALLOWED = (process.env.ALLOWED_DOMAINS ?? 'partner.example').split(',').map((s) => s.trim());
-const EXPIRES = '2027-06-30T23:59:00+02:00';
+const EXPIRES = '2027-03-31T23:59:00+02:00';
 
 const members = new Map(); // email -> member
 const tokens = new Map(); // token -> {email, kind, exp, used}

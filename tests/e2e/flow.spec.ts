@@ -18,7 +18,7 @@ test.describe('Anmeldung bis Karte', () => {
     await expect(p2.locator('#view-ready')).toBeVisible();
     await expect(p2.locator('#pass-name')).toContainText('Anna Muster');
     await expect(p2.locator('#pass-number')).toContainText('PTN-');
-    await expect(p2.locator('#pass-valid')).toContainText('30.06.2027');
+    await expect(p2.locator('#pass-valid')).toContainText('31.03.2027');
     // Das Token steht nach dem Laden nicht mehr in der URL
     expect(p2.url()).not.toContain('t=');
     expect(p2.url()).toContain('h=');
