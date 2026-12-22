@@ -157,7 +157,7 @@ function renderBadges(): void {
   for (const [id, k, key] of [['badge-apple', 'apple', 'karte.add.apple'], ['badge-google', 'google', 'karte.add.google']] as const) {
     const a = $<HTMLAnchorElement>(id);
     const img = a.querySelector('img')!;
-    img.src = `${base}badges/${k}-wallet-${l}.svg`;
+    img.src = `${base}badges/${k}-wallet-${l}.${k === 'apple' ? 'svg' : 'png'}`;
     a.setAttribute('aria-label', t(key));
   }
 }
