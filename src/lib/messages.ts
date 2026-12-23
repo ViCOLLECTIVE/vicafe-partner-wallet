@@ -40,7 +40,7 @@ export const de = {
   'err.form.summary': 'Bitte prüf die markierten Felder.',
 
   'sent.title': 'Check dein {partner}-Postfach',
-  'sent.body': 'Wir haben dir einen Link an {email} geschickt. Er ist 48 Stunden gültig. Mit einem Klick darauf erstellen wir deine Karte.',
+  'sent.body': 'Wir haben dir einen Link an {email} geschickt. Er ist 48 Stunden gültig. Öffne die Mail am besten auf deinem Handy, denn dort speicherst du die Karte in Apple oder Google Wallet.',
   'sent.spam': 'Nichts da? Schau auch im Spam-Ordner.',
   'sent.wrong': 'Falsche Adresse?',
   'sent.notreceived': 'Nicht erhalten?',
@@ -160,7 +160,7 @@ export const en: Record<MsgKey, string> = {
   'err.form.summary': 'Please check the highlighted fields.',
 
   'sent.title': 'Check your {partner} inbox',
-  'sent.body': 'We sent a link to {email}. It is valid for 48 hours. One click and we create your card.',
+  'sent.body': 'We sent a link to {email}. It is valid for 48 hours. Best open the email on your phone, because that is where you save the card to Apple or Google Wallet.',
   'sent.spam': 'Nothing there? Check your spam folder too.',
   'sent.wrong': 'Wrong address?',
   'sent.notreceived': 'Not received?',

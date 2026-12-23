@@ -8,7 +8,7 @@ var MAIL_TEXT = {
   de: {
     subject: function (p) { return 'Deine ViCAFE-Karte für ' + p + '-Mitarbeitende'; },
     hello: function (n) { return n ? 'Hallo ' + n + ',' : 'Hallo,'; },
-    lead: function (p) { return 'schön, dass du dabei bist. Mit einem Klick bestätigen wir deine ' + p + '-Adresse und erstellen deine Karte für Apple oder Google Wallet.'; },
+    lead: function (p) { return 'schön, dass du dabei bist. Mit einem Klick bestätigen wir deine ' + p + '-Adresse und erstellen deine Karte für Apple oder Google Wallet. Öffne die Mail am besten auf deinem Handy, denn dort speicherst du die Karte in der Wallet.'; },
     button: 'Karte erstellen',
     valid: function (h) { return 'Der Link ist ' + h + ' Stunden gültig.'; },
     fallback: 'Funktioniert der Button nicht? Kopiere diesen Link in deinen Browser:',
@@ -19,7 +19,7 @@ var MAIL_TEXT = {
   en: {
     subject: function (p) { return 'Your ViCAFE card for ' + p + ' employees'; },
     hello: function (n) { return n ? 'Hi ' + n + ',' : 'Hi,'; },
-    lead: function (p) { return 'great to have you on board. One click confirms your ' + p + ' address and creates your card for Apple or Google Wallet.'; },
+    lead: function (p) { return 'great to have you on board. One click confirms your ' + p + ' address and creates your card for Apple or Google Wallet. Best open this email on your phone, because that is where you save the card to your wallet.'; },
     button: 'Create my card',
     valid: function (h) { return 'The link is valid for ' + h + ' hours.'; },
     fallback: 'Button not working? Copy this link into your browser:',
