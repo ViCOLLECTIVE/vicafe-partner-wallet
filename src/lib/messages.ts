@@ -18,7 +18,7 @@ export const de = {
   'f.email.ph': 'vorname.nachname@{domain}',
   'f.private': 'Private E-Mail',
   'f.optional': 'optional',
-  'f.private.help': 'Damit deine Karte nicht verloren geht, wenn du den Arbeitgeber wechselst oder sie im März abläuft.',
+  'f.private.help': 'Als Ersatzadresse (Recovery): So erreichen wir dich auch nach einem Jobwechsel, und der Wechsel in die ViCAFE App klappt nahtlos.',
   'f.newsletter': 'Ja, ich möchte den ViCAFE-Newsletter. Jederzeit abmeldbar.',
   'f.chip': '@{domain} anhängen',
   'privacy.pre': 'Wir nutzen deine Angaben nur für die Karte.',
@@ -114,7 +114,7 @@ export const de = {
   'footer.pilot': 'ViCAFE × {partner} · Pilot bis {date}',
 
   'priv.title': 'Datenschutzhinweis: ViCAFE Wallet-Karte',
-  'priv.stand': 'Fassung 17.12.2026',
+  'priv.stand': 'Fassung 23.12.2026',
 } as const;
 
 export type MsgKey = keyof typeof de;
@@ -138,7 +138,7 @@ export const en: Record<MsgKey, string> = {
   'f.email.ph': 'first.last@{domain}',
   'f.private': 'Private email',
   'f.optional': 'optional',
-  'f.private.help': 'So your card is not lost if you change employer or when it expires in March.',
+  'f.private.help': 'As a recovery address: we can still reach you after a job change, and moving to the ViCAFE app is seamless.',
   'f.newsletter': 'Yes, I would like the ViCAFE newsletter. Unsubscribe any time.',
   'f.chip': 'Add @{domain}',
   'privacy.pre': 'We only use your details for the card.',
@@ -234,5 +234,5 @@ export const en: Record<MsgKey, string> = {
   'footer.pilot': 'ViCAFE × {partner} · Pilot until {date}',
 
   'priv.title': 'Privacy notice: ViCAFE wallet card',
-  'priv.stand': 'Version 17 Dec 2026',
+  'priv.stand': 'Version 23 Dec 2026',
 };

@@ -36,7 +36,7 @@ Vorname, Nachname (nur wenn die Felder in der Vorlage zugeordnet sind), Mitglied
   - Apps Script bricht nach 6 Minuten ab. Der Lauf hört nach 4,5 Minuten auf und meldet «Noch offen». Dann nochmals ausführen. Bei ca. 2900 Karten sind das einige Durchgänge (PassEntry: 10 Anfragen pro Sekunde).
   - Beim Formular-Betrieb (`passentry_form`) kann das Skript keine Karten löschen. Das Menü anonymisiert dann nur die Zeilen und weist darauf hin, die Karten im PassEntry-Dashboard von Hand zu löschen (Gruppen-Tag `pilot-2027`).
 - **Löschbegehren einer Person:** Menü «Löschbegehren bearbeiten …», E-Mail-Adresse eingeben (Arbeits- oder private Adresse). Das Skript löscht die Karte beim Anbieter, anonymisiert die Zeile und entfernt die Tokens.
-- Wer ins neue Programm übernommen wurde: Datum in die Spalte `migrated_at` eintragen (von Hand).
+- Übernahme in die ViCAFE App: Es werden alle bestätigten Teilnehmenden übernommen (Menü «Migrationsliste erstellen» oder «Export für Odoo»). Danach trägst du bei allen übernommenen Zeilen das Datum in die Spalte `migrated_at` ein. Diese Zeilen behält «Karten jetzt löschen» (nur die Karte wird gelöscht). Die Daten werden im Programm nur genutzt, wenn jemand die App herunterlädt. Marketing nur bei `newsletter_optin`.
 - **Dashboard:** «Karten, die noch nicht gelöscht sind» (Zeilen mit Karten-ID, nicht anonymisiert), Ablaufdatum und «Tage seit Ablauf».
 - Das Ereignis `cleanup` im Log enthält nur Zähler, keine Personendaten.
 

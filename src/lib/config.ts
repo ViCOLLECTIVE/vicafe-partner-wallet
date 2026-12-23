@@ -15,7 +15,7 @@ export const config = {
   contactEmail: (env.VITE_CONTACT_EMAIL as string | undefined) ?? 'info@vicollective.ch',
   passExpiresAt: (env.VITE_PASS_EXPIRES_AT as string | undefined) ?? '2027-03-31T23:59:00+02:00',
   passValidFrom: (env.VITE_PASS_VALID_FROM as string | undefined) ?? '2027-01-01',
-  privacyVersion: (env.VITE_PRIVACY_VERSION as string | undefined) ?? '2026-12-17',
+  privacyVersion: (env.VITE_PRIVACY_VERSION as string | undefined) ?? '2026-12-23',
   consentTextVersion: (env.VITE_CONSENT_TEXT_VERSION as string | undefined) ?? 'nl-2026-12-17',
   mapsListUrl: (env.VITE_MAPS_LIST_URL as string | undefined) ?? '',
 };
