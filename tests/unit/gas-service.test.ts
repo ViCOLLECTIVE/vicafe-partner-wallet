@@ -141,11 +141,17 @@ describe('Bestätigung und Karte', () => {
     expect(r.store.members[0]).toMatchObject({ status: 'pass_created', confirmed_at: '2026-12-20T11:00:00+01:00', platform: 'android', pass_provider: 'mock', pass_id: 'mock-PTN-000001', pass_expires_at: '2027-03-31T23:59:00+02:00' });
   });
 
-  it('Token ist einmalig: zweiter Klick → token_used', () => {
+  it('Link nochmals öffnen (z. B. erst in der Mail-App, dann in Safari) zeigt dieselbe Karte, erzeugt keine zweite', () => {
     const r = setup();
     const t = tokenFromMail(r);
-    expect(confirmIn(r, t).ok).toBe(true);
-    expect(confirmIn(r, t)).toEqual({ ok: false, error: 'token_used' });
+    const first = confirmIn(r, t) as any;
+    const second = confirmIn(r, t) as any;
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    expect(second.links).toEqual(first.links);
+    expect(second.handoff).toMatch(/^[a-f0-9]{64}$/);
+    expect(r.store.members.length).toBe(1);
+    expect(r.store.members[0].pass_id).toBe('mock-PTN-000001');
   });
 
   it('nach 48 Stunden → token_expired, unbekannt → token_invalid, Müll → token_invalid', () => {

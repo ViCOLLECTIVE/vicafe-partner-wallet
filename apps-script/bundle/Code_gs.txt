@@ -666,10 +666,17 @@ function createService(d) {
       var now = d.now();
       var rec = store.findToken(sha256Hex(input.token));
       if (!rec || rec.kind !== 'mail') return fail('token_invalid');
-      if (rec.used_at) return fail('token_used');
-      if (new Date(rec.expires_at).getTime() < now.getTime()) return fail('token_expired');
+      if (new Date(rec.expires_at).getTime() < now.getTime()) return fail(rec.used_at ? 'token_used' : 'token_expired');
       var member = store.getMember(rec.member_id);
       if (!member || member.status === STATUS.ANONYMIZED || member.status === STATUS.EXPIRED || !member.email_work) return fail('token_invalid');
+      // Link schon einmal geöffnet (z. B. im In-App-Browser der Mail-App, wo die Wallet nicht klappt):
+      // innerhalb der Gültigkeit zeigen wir die vorhandene Karte nochmals, statt «schon benutzt».
+      if (rec.used_at) {
+        if (!member.pass_id) return fail('token_used');
+        var plat0 = validPlatform(input.platform);
+        if (plat0 && plat0 !== member.platform) member = store.updateMember(member.member_id, { platform: plat0 });
+        return passInfo(member, issueHandoff(member));
+      }
 
       var patch = {};
       if (!member.confirmed_at) { patch.confirmed_at = iso(now); patch.status = STATUS.CONFIRMED; store.log('confirmed', member.member_id, ''); }
