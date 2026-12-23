@@ -12,7 +12,7 @@ Fassung 23.12.2026 (geändert nach der Freigabe vom 17.12.2026: Übernahme in di
 
 **Empfänger:** Unsere Dienstleister für Wallet-Karten, Kundenverwaltung und Hosting sowie Apple und Google, nur in unserem Auftrag. Dabei können Daten auch ausserhalb der Schweiz verarbeitet werden, etwa in der EU, im Vereinigten Königreich oder in den USA. Wo kein angemessener Datenschutz besteht, sichern wir ihn mit geeigneten Garantien ab. Wir geben keine Daten an den Partner (Arbeitgeber der Teilnehmenden) oder andere Dritte für deren eigene Zwecke weiter.
 
-**Aufbewahrung:** Die Karte läuft am 31.03.2027 ab. Danach löschen wir die Karten von Hand. Deine Daten übernehmen wir wie oben beschrieben in die neue App. Lädst du die App nicht herunter, nutzen wir deine Daten nicht im Programm. Du kannst jederzeit die Löschung verlangen.
+**Aufbewahrung:** Wir bewahren deine Daten nur so lange auf, wie es für das Programm nötig ist. Lädst du die App nicht herunter, nutzen wir deine Daten nicht im Programm. Du kannst jederzeit die Löschung verlangen.
 
 **Deine Rechte:** Auskunft, Berichtigung, Löschung, Herausgabe und Widerspruch über info@vicollective.ch. Die Einwilligung zu Werbung kannst du jederzeit widerrufen (Abmeldelink in jeder Mail), die Karte bleibt gültig. Beschwerden sind beim EDÖB möglich.
 
@@ -20,7 +20,7 @@ Fassung 23.12.2026 (geändert nach der Freigabe vom 17.12.2026: Übernahme in di
 ## Punkte für die Freigabe (meine Beobachtungen, keine Rechtsberatung)
 - Die Seite sagt «Abmeldelink in jeder Mail». Die Bestätigungsmail enthält keinen, denn sie ist eine Transaktionsmail. Der Link muss in den späteren Newslettern vorhanden sein.
 - Die Bestätigungsmail kommt von Google (Gmail/MailApp), dem Karten-Dienst PassEntry werden Name und Mitgliedsnummer übergeben. Beide gehören zu den «Dienstleistern», sind aber nicht namentlich genannt.
-- Es gibt keine automatische Löschung und keine feste Frist. Für Personen, die die App nie herunterladen, nennt der Text keine Löschfrist. Bitte prüfen, ob eine konkrete Frist (z. B. 12 Monate nach App-Start) genannt werden muss. Unbestätigte Anmeldungen werden nicht übernommen und bleiben bis zur manuellen Löschung im Sheet.
+- Es gibt keine automatische Löschung und keine feste Frist. Für Personen, die die App nie herunterladen, nennt der Text keine Löschfrist. Der Text nennt bewusst weder das Ablaufdatum der Karte noch die Art der Löschung. Bitte prüfen, ob eine konkrete Frist (z. B. 12 Monate nach App-Start) genannt werden muss. Unbestätigte Anmeldungen werden nicht übernommen und bleiben bis zur manuellen Löschung im Sheet.
 - Die Mail «App ist bereit, hier der Download» sehen wir als Programminfo, nicht als Werbung. Enthält sie Angebote oder Werbung, geht sie nur an Personen mit Newsletter-Haken. Bitte juristisch bestätigen lassen.
 - Die Übernahme der Daten **aller** Teilnehmenden (auch ohne Newsletter-Haken) stützt sich darauf, dass sie die Karte für das Programm bestellt haben. Bitte auch das bestätigen lassen.
 - Eine englische Fassung gibt es noch nicht.
